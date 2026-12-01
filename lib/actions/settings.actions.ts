@@ -5,6 +5,7 @@ import { siteSettings, contactInfo } from "@/lib/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { SEASON_SETTINGS } from "@/lib/seasons";
 import { safeImageSrc } from "@/lib/validation/url";
 import { adminAction, firstIssue, requireAdmin } from "@/lib/actions/helpers";
 
@@ -19,6 +20,7 @@ const siteSettingsSchema = z.object({
   portfolioTitle: z.string().trim().min(1, "عنوان قسم الأعمال مطلوب").max(80),
   pricingTitle: z.string().trim().min(1, "عنوان قسم الأسعار مطلوب").max(80),
   booksTitle: z.string().trim().min(1, "عنوان قسم الكتب مطلوب").max(80),
+  seasonTheme: z.enum(SEASON_SETTINGS, { error: "الثيم الموسمي غير صالح" }),
   // Empty hides the note.
   pricingNote: z.string().trim().max(500, "الملاحظة طويلة جدًا"),
 });
@@ -51,6 +53,7 @@ export async function updateSiteSettings(formData: FormData) {
       portfolioTitle: formData.get("portfolioTitle"),
       pricingTitle: formData.get("pricingTitle"),
       booksTitle: formData.get("booksTitle"),
+      seasonTheme: formData.get("seasonTheme") || "none",
       pricingNote: formData.get("pricingNote") ?? "",
     });
 

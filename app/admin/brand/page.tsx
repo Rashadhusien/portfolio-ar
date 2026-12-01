@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { brandFontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import {
   BookCard,
@@ -50,7 +49,7 @@ function Section({ title, note, children, className }: { title: string; note?: s
 
 export default function BrandPreviewPage() {
   return (
-    <div className={cn("brand -m-4 min-h-0 p-6 lg:-m-8 lg:p-10", brandFontVariables)}>
+    <div>
       <header className="flex flex-wrap items-end justify-between gap-6 pb-8">
         <div>
           <h1 className="font-display text-[2.5rem] leading-tight">الهوية البصرية</h1>

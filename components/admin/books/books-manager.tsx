@@ -92,7 +92,7 @@ export function BooksManager({ initialBooks, brandClassName }: { initialBooks: B
                 إضافة كتاب
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+            <DialogContent className="sm:max-w-2xl">
               <DialogHeader>
                 <DialogTitle>{editing ? "تعديل كتاب" : "إضافة كتاب"}</DialogTitle>
               </DialogHeader>

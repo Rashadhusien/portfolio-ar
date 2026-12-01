@@ -20,6 +20,7 @@ const fallbackSiteSettings = {
   pricingTitle: "الأسعار",
   pricingNote: "الأسعار قابلة للتفاوض حسب طبيعة التعاون والمتطلبات الخاصة",
   booksTitle: "قرأت مؤخرًا",
+  seasonTheme: "none",
 };
 
 const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
