@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpLeft, Pause, Play } from "lucide-react";
-import { revealFrames } from "@/lib/gsap";
+import { stickIn } from "@/lib/gsap";
 import { portfolio as fallbackPortfolio, TIKTOK } from "@/lib/data";
 import { optimizedVideoUrl, videoPosterUrl } from "@/lib/cloudinary-url";
+import { BrandButton, Shelf, StickerTitle, VideoCover } from "@/components/brand";
 
 type Work = { id: string; title: string; video: { url: string; alt: string }; link: string };
 
@@ -17,32 +18,26 @@ function videoType(url: string) {
 }
 
 /**
- * A vertical video that plays only while it is mostly on screen, never
- * downloads more than metadata until then, and always offers a pause
- * control. With reduced motion it never autoplays.
+ * One reel as a 9:16 video cover. The video plays only while it is mostly on
+ * screen, downloads nothing until then, and always has a pause control.
+ * With reduced motion it never autoplays.
  */
-function WorkVideo({ work }: { work: Work }) {
+function WorkReel({ work }: { work: Work }) {
   const poster = videoPosterUrl(work.video.url);
   const src = optimizedVideoUrl(work.video.url);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
   const userPausedRef = useRef(false);
-  userPausedRef.current = userPaused;
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !userPausedRef.current) {
-          video.play().catch(() => {});
-        } else if (!entry.isIntersecting) {
-          video.pause();
-        }
+        if (entry.isIntersecting && !userPausedRef.current) video.play().catch(() => {});
+        else if (!entry.isIntersecting) video.pause();
       },
       { threshold: 0.6 },
     );
@@ -54,16 +49,30 @@ function WorkVideo({ work }: { work: Work }) {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      setUserPaused(false);
+      userPausedRef.current = false;
       video.play().catch(() => {});
     } else {
-      setUserPaused(true);
+      userPausedRef.current = true;
       video.pause();
     }
   };
 
   return (
-    <div data-frame className="relative aspect-[9/16] overflow-hidden rounded-[14px] bg-night-surface">
+    // Her reels already carry their title and doodles, so the cover adds
+    // only the frame and the play/pause control.
+    <VideoCover
+      className="border-[5px] border-chalk shadow-sticker"
+      controls={
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={playing ? `إيقاف ${work.title}` : `تشغيل ${work.title}`}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink/75 text-chalk transition-colors duration-200 hover:bg-ink"
+        >
+          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        </button>
+      }
+    >
       <video
         ref={videoRef}
         muted
@@ -75,23 +84,15 @@ function WorkVideo({ work }: { work: Work }) {
         aria-label={work.video.alt || work.title}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        className="h-full w-full object-cover"
       >
         {/* Without a poster, #t=0.1 makes browsers paint the first frame instead */}
         <source src={poster ? src : `${src}#t=0.1`} type={videoType(work.video.url)} />
       </video>
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={playing ? `إيقاف ${work.title}` : `تشغيل ${work.title}`}
-        className="absolute bottom-3 start-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-night/70 text-night-ink transition-colors duration-200 hover:bg-night/90"
-      >
-        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-      </button>
-    </div>
+    </VideoCover>
   );
 }
 
+/** "The shelf" again: reels on the coral wall, ending on the walnut shelf. */
 export function Portfolio({
   data,
 }: {
@@ -102,47 +103,49 @@ export function Portfolio({
   const moreUrl = data ? data.moreUrl : TIKTOK;
 
   useGSAP(() => {
-    revealFrames(container, "[data-frame]");
+    stickIn(container, "[data-stick]", { stagger: 0.12 });
   }, { scope: container });
 
   return (
-    <section id="portfolio" ref={container} className="section-space bg-night text-night-ink">
+    <section id="portfolio" ref={container} className="overflow-hidden bg-coral pt-[clamp(4.5rem,3rem+5vw,7.5rem)]">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="type-h2">{title}</h2>
+          <StickerTitle>{title}</StickerTitle>
           {moreUrl && (
-            <a
-              href={moreUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 text-night-muted underline decoration-1 underline-offset-[0.3em] transition-colors duration-200 hover:text-night-ink"
-            >
-              كل المراجعات على تيك توك
-              <ArrowUpLeft aria-hidden="true" className="h-4 w-4" />
-            </a>
+            <BrandButton asChild variant="on-coral">
+              <a href={moreUrl} target="_blank" rel="noopener noreferrer">
+                كل المراجعات على تيك توك
+                <ArrowUpLeft aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </BrandButton>
           )}
         </div>
 
-        <ul className="-mx-4 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-8 sm:overflow-visible sm:px-0">
-          {items.map((item) => (
-            <li key={item.id} className="w-[72%] shrink-0 snap-start sm:w-auto">
-              <WorkVideo work={item} />
-              <h3 className="mt-5 text-lg font-semibold leading-relaxed">{item.title}</h3>
-              {item.link && (
-                <a
-                  href={item.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] text-night-muted underline decoration-1 underline-offset-[0.3em] transition-colors duration-200 hover:text-night-ink"
-                >
-                  شاهد المراجعة كاملة
-                  <ArrowUpLeft aria-hidden="true" className="h-4 w-4" />
-                </a>
-              )}
+        <ul className="-mx-4 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-12 pt-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-8 sm:overflow-visible sm:px-0">
+          {items.map((item, i) => (
+            <li key={item.id} data-stick className="w-[72%] shrink-0 snap-start sm:w-auto" style={{ rotate: i % 2 ? "1deg" : "-1deg" }}>
+              <WorkReel work={item} />
+              <div className="mt-4 rounded-card bg-paper-raised px-4 py-3 shadow-sticker">
+                <h3 className="font-display text-xl leading-snug text-ink">{item.title}</h3>
+                {item.link && (
+                  <a
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-coral-deep underline decoration-1 underline-offset-4 hover:decoration-2"
+                  >
+                    شاهد المراجعة كاملة
+                    <ArrowUpLeft aria-hidden="true" className="h-4 w-4" />
+                    <span className="sr-only">: {item.title}</span>
+                  </a>
+                )}
+              </div>
             </li>
           ))}
         </ul>
       </div>
+
+      <Shelf books={30} className="h-14 sm:h-16" />
     </section>
   );
 }

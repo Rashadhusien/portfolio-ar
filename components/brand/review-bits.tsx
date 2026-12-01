@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Slot } from "radix-ui";
+import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------- Rating */
@@ -84,7 +84,8 @@ type BrandButtonProps = ComponentProps<"button"> & {
   /**
    * primary: coral-deep + chalk, once per screen.
    * secondary: paper-raised with an ink border.
-   * on-coral: chalk outline for use on coral grounds.
+   * on-coral: chalk pill with coral-deep text, for coral grounds (chalk text
+   *   directly on coral is only 3.9:1, too low at button size).
    */
   variant?: "primary" | "secondary" | "on-coral";
   size?: "md" | "lg";
@@ -95,7 +96,7 @@ type BrandButtonProps = ComponentProps<"button"> & {
 const BUTTON_VARIANTS = {
   primary: "border-coral-deep bg-coral-deep text-chalk hover:bg-bow hover:border-bow",
   secondary: "border-ink bg-paper-raised text-ink hover:bg-paper",
-  "on-coral": "border-chalk bg-transparent text-chalk hover:bg-chalk/15",
+  "on-coral": "border-chalk bg-chalk text-coral-deep hover:bg-paper",
 } as const;
 
 /** Pill button with the sticker shadow, so it looks cut out. Focus ring comes from `.brand`. */
@@ -106,7 +107,9 @@ export function BrandButton({
   className,
   ...props
 }: BrandButtonProps) {
-  const Comp = asChild ? Slot.Root : "button";
+  // The standalone package, not the "radix-ui" bundle: importing from that
+  // pulled every Radix component into the public homepage (~170 kB).
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       className={cn(

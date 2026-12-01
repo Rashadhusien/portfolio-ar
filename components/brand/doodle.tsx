@@ -77,7 +77,6 @@ export function Doodle({ name, tone = "ink", flip = false, className }: DoodlePr
         strokeWidth={3}
         strokeLinecap="round"
         strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
       >
         {d.paths.map((p) => (
           <path key={p} d={p} />

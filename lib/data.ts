@@ -124,26 +124,26 @@ export const services = {
       name: "مراجعة الكتب",
       description:
         "مراجعات كتب احترافية وجذابة عبر الفيديو والصور، تركز على أهم المحتوى",
-      icon: "book" as const,
+      icon: "open-book",
     },
     {
       id: "2",
       name: "الترويج على وسائل التواصل",
       description:
         "محتوى تسويقي مخصص لتطبيقات TikTok و Instagram بصيغ جذابة وفعالة",
-      icon: "sparkles" as const,
+      icon: "sparkle",
     },
     {
       id: "3",
       name: "تصوير Reels",
       description: "محتوى فيديو عالي الجودة مخصص للكتب والعلامات التجارية",
-      icon: "camera" as const,
+      icon: "star",
     },
     {
       id: "4",
       name: "التسويق الثقافي",
       description: "استراتيجيات تسويق متكاملة لتعزيز المحتوى الثقافي والكتب",
-      icon: "trending" as const,
+      icon: "loop-arrow",
     },
   ],
 };

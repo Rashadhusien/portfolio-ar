@@ -30,6 +30,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Doodle } from "@/components/brand/doodle";
+import { SERVICE_ICONS, SERVICE_ICON_LABELS, resolveServiceIcon } from "@/lib/service-icons";
 
 export function ServicesManager({
   initialServices,
@@ -40,7 +42,7 @@ export function ServicesManager({
   const router = useRouter();
   const [editing, setEditing] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
-  const [icon, setIcon] = useState("book");
+  const [icon, setIcon] = useState<string>("open-book");
   const [isVisible, setIsVisible] = useState(true);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -68,7 +70,7 @@ export function ServicesManager({
               setOpen(v);
               if (!v) {
                 setEditing(null);
-                setIcon("book");
+                setIcon("open-book");
                 setIsVisible(true);
               }
             }}
@@ -77,7 +79,7 @@ export function ServicesManager({
               <Button
                 onClick={() => {
                   setEditing(null);
-                  setIcon("book");
+                  setIcon("open-book");
                 }}
               >
                 <Plus className="h-4 w-4 ml-1" />
@@ -111,10 +113,14 @@ export function ServicesManager({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="book">book</SelectItem>
-                      <SelectItem value="sparkles">sparkles</SelectItem>
-                      <SelectItem value="camera">camera</SelectItem>
-                      <SelectItem value="trending">trending</SelectItem>
+                      {SERVICE_ICONS.map((name) => (
+                        <SelectItem key={name} value={name}>
+                          <span className="flex items-center gap-2">
+                            <Doodle name={name} className="h-5 w-5" />
+                            {SERVICE_ICON_LABELS[name]}
+                          </span>
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -152,7 +158,7 @@ export function ServicesManager({
                 <p className="font-semibold">
                   {s.name} {s.isVisible ? "" : "🚫"}{" "}
                   <span className="text-xs text-muted-foreground">
-                    ({s.icon}) #{s.displayOrder}
+                    ({SERVICE_ICON_LABELS[resolveServiceIcon(s.icon)]}) #{s.displayOrder}
                   </span>
                 </p>
                 <p className="text-sm text-muted-foreground">{s.description}</p>
@@ -163,7 +169,7 @@ export function ServicesManager({
                   size="sm"
                   onClick={() => {
                     setEditing(s);
-                    setIcon(s.icon);
+                    setIcon(resolveServiceIcon(s.icon));
                     setIsVisible(s.isVisible);
                     setOpen(true);
                   }}
