@@ -8,6 +8,8 @@ export const navLinks = [
   { label: "عني", href: "#about" },
   { label: "الخدمات", href: "#services" },
   { label: "أعمالي", href: "#portfolio" },
+  // Only shown when there are visible books (see app/(site)/page.tsx).
+  { label: "قرأت مؤخرًا", href: "#books" },
   { label: "الأسعار", href: "#pricing" },
   { label: "التواصل", href: "#contact" },
 ];

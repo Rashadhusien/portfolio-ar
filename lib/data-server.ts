@@ -1,10 +1,12 @@
 import { cache } from "react";
 import { db } from "@/lib/db";
 import {
+  books,
   aboutFeatures, aboutStats, services, previousWorks, pricingPackages,
   pricingFeatures, socialLinks,
 } from "@/lib/schema";
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, desc, sql } from "drizzle-orm";
+import { HOMEPAGE_BOOKS_LIMIT } from "@/lib/books";
 
 const fallbackSiteSettings = {
   brandName: "Books With Arwa",
@@ -17,6 +19,7 @@ const fallbackSiteSettings = {
   portfolioTitle: "أعمالي السابقة",
   pricingTitle: "الأسعار",
   pricingNote: "الأسعار قابلة للتفاوض حسب طبيعة التعاون والمتطلبات الخاصة",
+  booksTitle: "قرأت مؤخرًا",
 };
 
 const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
@@ -123,6 +126,21 @@ export function getSocialLinks() {
       db.query.socialLinks.findMany({
         where: eq(socialLinks.isVisible, true),
         orderBy: [asc(socialLinks.displayOrder), asc(socialLinks.createdAt)],
+      }),
+    [],
+  );
+}
+
+/** Visible "recently read" books: manual order first, then newest read. */
+export function getBooks() {
+  return load(
+    "getBooks",
+    () =>
+      db.query.books.findMany({
+        where: eq(books.isVisible, true),
+        // NULLS LAST: books without a read date go after dated ones.
+        orderBy: [asc(books.displayOrder), sql`${books.readAt} DESC NULLS LAST`, desc(books.createdAt)],
+        limit: HOMEPAGE_BOOKS_LIMIT,
       }),
     [],
   );

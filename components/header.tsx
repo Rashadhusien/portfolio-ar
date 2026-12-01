@@ -8,7 +8,7 @@ import { navLinks } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { BrandButton, Wordmark } from "@/components/brand";
 
-export function Header() {
+export function Header({ links: navItems = navLinks }: { links?: { label: string; href: string }[] }) {
   const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -28,7 +28,7 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen]);
 
-  const links = session ? [{ label: "إدارة الموقع", href: "/admin" }, ...navLinks] : navLinks;
+  const links = session ? [{ label: "إدارة الموقع", href: "/admin" }, ...navItems] : navItems;
 
   return (
     <header

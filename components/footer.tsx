@@ -3,6 +3,7 @@ import { navLinks, siteSettings as fallbackSettings } from "@/lib/data";
 import { Shelf, Wordmark } from "@/components/brand";
 
 type FooterProps = {
+  links?: { label: string; href: string }[];
   description?: string;
   contact?: { email: string; whatsappNumber: string };
   socialLinks?: { platform: string; url: string; iconUrl: string }[];
@@ -21,7 +22,7 @@ const linkClass =
  * of books, then the walnut shelf itself carries the links. Chalk on walnut
  * is 7.2:1, so small text is fine there (it would not be on coral).
  */
-export function Footer({ description, contact, socialLinks: propLinks }: FooterProps) {
+export function Footer({ links = navLinks, description, contact, socialLinks: propLinks }: FooterProps) {
   const socialLinks = propLinks
     ? propLinks.map((s) => ({ platform: s.platform, url: s.url }))
     : fallbackSettings.socialLinks;
@@ -45,7 +46,7 @@ export function Footer({ description, contact, socialLinks: propLinks }: FooterP
           <nav aria-label="روابط التذييل" className="md:col-span-3">
             <h2 className="font-display text-xl text-chalk">الأقسام</h2>
             <ul className="mt-3 grid">
-              {navLinks.map((link) => (
+              {links.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={linkClass}>
                     {link.label}
