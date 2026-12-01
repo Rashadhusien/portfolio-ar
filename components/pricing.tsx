@@ -1,102 +1,99 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
 import { useGSAP } from "@gsap/react";
-import { createScrollReveal } from "@/lib/gsap";
-import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
+import { stickIn } from "@/lib/gsap";
 import { pricing as fallbackPricing } from "@/lib/data";
+import { cn } from "@/lib/utils";
+import { BowMark, BrandButton, WashiTape } from "@/components/brand";
 
-export function Pricing({ data }: { data?: { title: string; packages: { id: string; name: string; description: string; price: number; features: string[]; highlighted: boolean }[]; note?: string } }) {
+type PricingData = {
+  title: string;
+  note?: string;
+  packages: {
+    id: string;
+    name: string;
+    description: string;
+    price: number;
+    features: string[];
+    highlighted: boolean;
+  }[];
+};
+
+const priceFormat = new Intl.NumberFormat("en-US");
+
+/** Fired when a package's button is used, so the contact form preselects it. */
+export const SELECT_PACKAGE_EVENT = "bwa:select-package";
+
+/** Journal cards; the popular package gets the bow and the mustard tape. */
+export function Pricing({ data }: { data?: PricingData }) {
   const container = useRef<HTMLElement>(null);
   const { title, packages, note } = data ?? fallbackPricing;
 
-  useGSAP(
-    () => {
-      createScrollReveal(".pricing-card", container);
-    },
-    { scope: container },
-  );
+  useGSAP(() => {
+    stickIn(container, "[data-stick]", { stagger: 0.1 });
+  }, { scope: container });
+
+  const choose = (name: string) => {
+    window.dispatchEvent(new CustomEvent(SELECT_PACKAGE_EVENT, { detail: name }));
+  };
 
   return (
-    <section id="pricing" ref={container} className="py-20 px-4 bg-card/50">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4 text-balance">
-            {title}
-          </h2>
-          <div className="w-12 h-1 bg-accent rounded-full"></div>
+    <section id="pricing" ref={container} className="section-space bg-paper">
+      <div className="container-page">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <WashiTape as="h2" data-stick>{title}</WashiTape>
+          {note && <p className="max-w-[34rem] text-[1.0625rem] leading-8 text-ink-muted">{note}</p>}
         </div>
 
-        {/* Pricing grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+        <ul className="mt-16 grid items-start gap-10 md:grid-cols-3 md:gap-6">
           {packages.map((pkg) => (
-            <div
+            <li
               key={pkg.id}
-              className={`pricing-card rounded-xl overflow-hidden transition-all duration-300 ${
-                pkg.highlighted
-                  ? "md:scale-105 bg-gradient-to-br from-primary/10 to-secondary/10 border-2 border-accent shadow-lg"
-                  : "bg-background border border-border hover:border-accent"
-              }`}
+              data-stick
+              className={cn(
+                "relative flex h-full flex-col rounded-card bg-paper-raised p-7 pt-9 sm:p-8 sm:pt-10",
+                pkg.highlighted ? "border-2 border-ink shadow-brand-card" : "border border-line",
+              )}
             >
-              <div className="p-8">
-                {pkg.highlighted && (
-                  <div className="mb-4 absolute top-5 left-5 px-3 py-1 bg-accent text-accent-foreground text-xs font-semibold rounded-full">
-                    الأكثر شهرة
-                  </div>
-                )}
+              {pkg.highlighted && (
+                <>
+                  <WashiTape variant="mustard" className="absolute -top-5 start-5 text-lg sm:text-xl">
+                    الأكثر طلبًا
+                  </WashiTape>
+                  <BowMark className="absolute -top-6 end-5 h-12 w-12 drop-shadow-[0_2px_0_rgb(255_253_248)]" />
+                </>
+              )}
 
-                <h3 className="text-2xl font-bold text-foreground mb-2">
-                  {pkg.name}
-                </h3>
-                <p className="text-sm text-muted-foreground mb-6">
-                  {pkg.description}
-                </p>
+              <h3 className="font-display text-[1.6rem] leading-tight text-ink">{pkg.name}</h3>
+              <p className="mt-1 text-[0.9375rem] leading-7 text-ink-muted">{pkg.description}</p>
 
-                {/* Price */}
-                <div className="mb-8">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-4xl font-bold text-foreground">
-                      {pkg.price}
-                    </span>
-                    <span className="text-muted-foreground">جنية</span>
-                  </div>
-                </div>
+              <p className="mt-6 flex items-baseline gap-2">
+                <bdi className="font-display text-[3.25rem] leading-none text-ink">{priceFormat.format(pkg.price)}</bdi>
+                <span className="text-ink-muted">جنيه</span>
+              </p>
 
-                {/* CTA Button */}
-                <Link href="#contact" className="block mb-8">
-                  <Button
-                    className="w-full"
-                    variant={pkg.highlighted ? "default" : "outline"}
-                  >
-                    اطلب الخدمة
-                  </Button>
-                </Link>
+              <ul className="mt-6 grid gap-2.5 border-t border-dashed border-line pt-6">
+                {pkg.features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-3 text-[0.9375rem] leading-7 text-ink">
+                    <Check aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-clover-deep" strokeWidth={2.5} />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
 
-                {/* Features list */}
-                <ul className="space-y-3">
-                  {pkg.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-3">
-                      <Check className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                      <span className="text-sm text-foreground">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="mt-auto pt-8">
+                <BrandButton asChild variant={pkg.highlighted ? "primary" : "secondary"} className="w-full">
+                  <a href="#contact" onClick={() => choose(pkg.name)}>
+                    اطلب الباقة
+                    <span className="sr-only">: {pkg.name}</span>
+                  </a>
+                </BrandButton>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
-
-        {/* Note section */}
-        {note && (
-          <div className="p-6 bg-secondary/10 rounded-lg border border-secondary/20">
-            <p className="text-center text-muted-foreground">
-              <span className="font-semibold text-foreground">ملاحظة: </span>
-              {note}
-            </p>
-          </div>
-        )}
+        </ul>
       </div>
     </section>
   );

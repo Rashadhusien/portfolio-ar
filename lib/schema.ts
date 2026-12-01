@@ -1,4 +1,7 @@
 import {
+  check,
+  date,
+  real,
   pgTable,
   text,
   timestamp,
@@ -7,7 +10,7 @@ import {
   boolean,
   pgEnum,
 } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 
 // Enums
 export const popularPackageEnum = pgEnum("popular_package", ["true", "false"]);
@@ -21,6 +24,14 @@ export const siteSettings = pgTable("site_settings", {
   ogLocale: text("og_locale").notNull().default("ar_EG"),
   faviconUrl: text("favicon_url"),
   logoUrl: text("logo_url"),
+  // Public section headings and the note under the pricing table.
+  servicesTitle: text("services_title").notNull().default("الخدمات"),
+  portfolioTitle: text("portfolio_title").notNull().default("أعمالي السابقة"),
+  pricingTitle: text("pricing_title").notNull().default("الأسعار"),
+  pricingNote: text("pricing_note")
+    .notNull()
+    .default("الأسعار قابلة للتفاوض حسب طبيعة التعاون والمتطلبات الخاصة"),
+  booksTitle: text("books_title").notNull().default("قرأت مؤخرًا"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -134,6 +145,34 @@ export const socialLinks = pgTable("social_links", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// "Recently read" books shown as BookCards (lib/books.ts for the vocabulary).
+export const books = pgTable(
+  "books",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    author: text("author").notNull(),
+    coverUrl: text("cover_url"),
+    coverTone: text("cover_tone").notNull().default("coral"),
+    /** Out of 5, half steps (4.5). */
+    rating: real("rating").notNull(),
+    genres: text("genres").array().notNull().default(sql`'{}'::text[]`),
+    /** One Egyptian-Arabic sentence. */
+    verdict: text("verdict").notNull(),
+    pages: integer("pages"),
+    reviewUrl: text("review_url"),
+    readAt: date("read_at", { mode: "string" }),
+    displayOrder: integer("display_order").notNull().default(0),
+    isVisible: boolean("is_visible").notNull().default(true),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [
+    check("books_rating_range", sql`${t.rating} >= 0 AND ${t.rating} <= 5`),
+    check("books_pages_positive", sql`${t.pages} IS NULL OR ${t.pages} > 0`),
+  ],
+);
+
 // Keep existing admins table
 export const admins = pgTable("admins", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -189,5 +228,7 @@ export type NewPricingPackage = typeof pricingPackages.$inferInsert;
 export type PricingPackageWithFeatures = PricingPackage & { features: PricingFeature[] };
 export type PricingFeature = typeof pricingFeatures.$inferSelect;
 export type NewPricingFeature = typeof pricingFeatures.$inferInsert;
+export type Book = typeof books.$inferSelect;
+export type NewBook = typeof books.$inferInsert;
 export type SocialLink = typeof socialLinks.$inferSelect;
 export type NewSocialLink = typeof socialLinks.$inferInsert;

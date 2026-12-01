@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +16,8 @@ import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
 
 export function SocialManager({ initialLinks }: { initialLinks: any[] }) {
-  const [links, setLinks] = useState(initialLinks);
+  const links = initialLinks;
+  const router = useRouter();
   const [editing, setEditing] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
   const [iconUrl, setIconUrl] = useState("");
@@ -26,7 +28,7 @@ export function SocialManager({ initialLinks }: { initialLinks: any[] }) {
     const fd = new FormData(e.currentTarget);
     fd.set("iconUrl", iconUrl);
     fd.set("isVisible", String(isVisible));
-    await runAction(() => (editing ? updateSocialLink(editing.id, fd) : createSocialLink(fd)), () => window.location.reload());
+    await runAction(() => (editing ? updateSocialLink(editing.id, fd) : createSocialLink(fd)), () => { setOpen(false); router.refresh(); });
   }
 
   return (
@@ -56,7 +58,7 @@ export function SocialManager({ initialLinks }: { initialLinks: any[] }) {
             <div className="flex items-center gap-3"><Image src={s.iconUrl} alt={s.platform} width={32} height={32} className="rounded" /><div><p className="font-medium">{s.platform} {s.isVisible ? "" : "🚫"}</p><p className="text-xs text-muted-foreground">{s.url} • #{s.displayOrder}</p></div></div>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={()=>{setEditing(s); setIconUrl(s.iconUrl); setIsVisible(s.isVisible); setOpen(true);}}><Edit className="h-4 w-4"/></Button>
-              <ConfirmDialog trigger={<Button variant="destructive" size="sm"><Trash2 className="h-4 w-4"/></Button>} title="حذف الرابط" description={s.platform} onConfirm={()=>runAction(()=>deleteSocialLink(s.id), ()=>setLinks(links.filter((x:any)=>x.id!==s.id)))} />
+              <ConfirmDialog trigger={<Button variant="destructive" size="sm"><Trash2 className="h-4 w-4"/></Button>} title="حذف الرابط" description={s.platform} onConfirm={()=>runAction(()=>deleteSocialLink(s.id), () => router.refresh())} />
             </div>
           </div>
         ))}

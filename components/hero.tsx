@@ -4,99 +4,106 @@ import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useGSAP } from "@gsap/react";
-import { createHeroAnimation } from "@/lib/gsap";
-import { Button } from "@/components/ui/button";
+import { heroIntro } from "@/lib/gsap";
 import { hero as fallbackHero } from "@/lib/data";
+import { BrandButton, Doodle, Shelf, StickerTitle } from "@/components/brand";
 
-export function Hero({ data }: { data?: { title: string; subtitle: string; ctaButtons: { text: string; href: string; variant: any }[]; profileImage: { url: string; alt: string }; socialLinks?: { icon: string; platform: string; url: string }[] } }) {
-  const container = useRef<HTMLDivElement>(null);
+type HeroData = {
+  title: string;
+  subtitle: string;
+  ctaButtons: { text: string; href: string; variant?: string }[];
+  profileImage: { url: string; alt: string };
+  socialLinks?: { icon: string; platform: string; url: string }[];
+};
+
+/**
+ * "The shelf": her video set as the page opener. Coral wall, her photo stuck
+ * on as a die-cut sticker, chalk doodles pointing at it, the walnut shelf
+ * underneath. Small text never sits directly on coral (white on coral is
+ * 3.9:1), so the subtitle and links live on paper pieces.
+ */
+export function Hero({ data }: { data?: HeroData }) {
+  const container = useRef<HTMLElement>(null);
   const { title, subtitle, ctaButtons, profileImage, socialLinks } = data ?? fallbackHero;
+  const [primary, secondary] = ctaButtons;
 
-  useGSAP(
-    () => {
-      createHeroAnimation(container);
-    },
-    { scope: container },
-  );
+  useGSAP(() => {
+    heroIntro(container);
+  }, { scope: container });
 
   return (
-    <section
-      id="home"
-      ref={container}
-      className="relative min-h-screen flex items-center justify-center py-20 px-4 overflow-hidden"
-    >
-      {/* Background gradient decoration */}
-      <div className="absolute inset-0 -z-10 opacity-30">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-secondary rounded-full blur-3xl"></div>
-      </div>
+    <section id="home" ref={container} className="relative overflow-hidden bg-coral">
+      <div className="container-page grid items-end gap-10 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-12 lg:pt-20">
+        <div className="pb-10 lg:col-span-7 lg:pb-24">
+          <StickerTitle as="h1" data-hero="headline" className="max-w-[14ch] sm:text-[4.25rem] lg:text-[5rem]">
+            {title}
+          </StickerTitle>
 
-      <div className="max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-        {/* Left content */}
-        <div className="space-y-6 order-2 md:order-1">
-          <div className="space-y-4">
-            <h1 className="hero-title text-2xl md:text-4xl lg:text-6xl font-bold text-foreground text-balance leading-10">
-              {title}
-            </h1>
-            <p className="hero-subtitle text-lg md:text-xl text-muted-foreground max-w-lg leading-relaxed">
-              {subtitle}
-            </p>
+          <p
+            data-hero="sub"
+            className="mt-7 max-w-[34rem] rounded-card bg-paper-raised px-5 py-4 text-lg leading-8 text-ink shadow-sticker"
+            style={{ rotate: "-0.75deg" }}
+          >
+            {subtitle}
+          </p>
+
+          <div data-hero="actions" className="mt-8 flex flex-wrap items-center gap-3">
+            {primary && (
+              <BrandButton asChild size="lg" variant="secondary">
+                <Link href={primary.href}>{primary.text}</Link>
+              </BrandButton>
+            )}
+            {secondary && (
+              <BrandButton asChild size="lg" variant="on-coral">
+                <Link href={secondary.href}>{secondary.text}</Link>
+              </BrandButton>
+            )}
           </div>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 pt-4">
-            {ctaButtons.map((button) => (
-              <Link key={button.href} href={button.href}>
-                <Button
-                  className="w-full sm:w-auto px-8 py-6 text-base font-semibold"
-                  variant={button.variant || "default"}
-                  size="lg"
-                >
-                  {button.text}
-                </Button>
-              </Link>
-            ))}
-          </div>
-
-          {/* Social links preview */}
-          <div className="flex items-center gap-6">
-            <span className="text-sm text-muted-foreground">تابعني على:</span>
-            <div className="flex gap-4">
-              {(socialLinks ?? []).map(({ icon, platform, url }) => (
-                <a
-                  key={icon}
-                  href={url}
-                  target="_blank"
-                  className="w-10 h-10 rounded-full bg-primary/10 hover:bg-primary/20 flex items-center justify-center transition-colors text-primary"
-                  aria-label={platform}
-                >
-                  <Image
-                    src={icon}
-                    alt={platform}
-                    width={24}
-                    height={24}
-                    className=" rounded-2xl shadow-2xl w-[24px] h-[24px]"
-                    priority
-                  />
-                </a>
+          {socialLinks && socialLinks.length > 0 && (
+            <ul data-hero="social" aria-label="تابعني على" className="mt-8 flex flex-wrap items-center gap-2">
+              {socialLinks.map(({ icon, platform, url }) => (
+                <li key={url}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-paper-raised/95 px-4 text-[0.9375rem] font-semibold text-ink shadow-sticker transition-transform duration-150 hover:-translate-y-px motion-reduce:hover:translate-y-0"
+                  >
+                    <Image src={icon} alt="" width={18} height={18} className="h-[18px] w-[18px] rounded-[4px]" />
+                    {platform}
+                  </a>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          )}
         </div>
 
-        {/* Right image */}
-        <div className="order-1 flex justify-center md:justify-end">
-          <div className="relative w-full max-w-md h-96  md:max-h-[900px]">
+        <div className="relative mx-auto w-full max-w-[22rem] sm:max-w-[25rem] lg:col-span-5 lg:max-w-none">
+          {/* Doodles drawn around the photo (decorative). */}
+          <div data-hero="doodles" aria-hidden="true">
+            <Doodle name="sparkle" tone="chalk" className="absolute -top-2 start-0 z-10 h-14 w-14 sm:-start-6" />
+            <Doodle name="loop-arrow" tone="chalk" className="absolute -start-28 top-1/3 z-10 hidden h-16 w-28 lg:block" flip />
+            <Doodle name="heart" tone="chalk" className="absolute -end-2 top-6 z-10 h-11 w-11 sm:-end-6" />
+          </div>
+
+          <div
+            data-hero="image"
+            className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] border-[6px] border-b-0 border-chalk bg-blush"
+          >
             <Image
-              src={profileImage.url || "/placeholder.svg"}
+              src={profileImage.url || "/hero-image.jpeg"}
               alt={profileImage.alt}
               fill
-              className="object-cover rounded-2xl shadow-2xl w-full h-full"
               priority
+              sizes="(min-width: 1024px) 38vw, (min-width: 640px) 25rem, 22rem"
+              className="object-cover"
             />
           </div>
         </div>
       </div>
+
+      <Shelf books={28} className="h-16 sm:h-20" plank="thick" />
     </section>
   );
 }

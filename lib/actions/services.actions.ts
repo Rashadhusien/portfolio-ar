@@ -5,6 +5,7 @@ import { services } from "@/lib/schema";
 import { eq, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { SERVICE_ICONS } from "@/lib/service-icons";
 import {
   adminAction,
   firstIssue,
@@ -16,7 +17,9 @@ import {
 const serviceSchema = z.object({
   name: z.string().min(1, "الاسم مطلوب"),
   description: z.string().min(1, "الوصف مطلوب"),
-  icon: z.enum(["book", "sparkles", "camera", "trending"], { errorMap: () => ({ message: "الأيقونة غير صالحة" }) }),
+  // Brand doodle names (lib/service-icons.ts). Legacy Lucide keys are mapped
+  // on read and rewritten by migration 0004.
+  icon: z.enum(SERVICE_ICONS, { error: "الأيقونة غير صالحة" }),
   displayOrder: z.coerce.number().int().min(0).default(0),
   isVisible: z.coerce.boolean().default(true),
 });

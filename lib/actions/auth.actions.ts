@@ -61,8 +61,10 @@ export async function changePassword(formData: FormData) {
       })
       .where(eq(admins.id, session.user.id));
 
+    // Bumping updatedAt revokes every existing session, including this one
+    // (see the jwt callback in auth.ts); the page sends the admin to log in.
     revalidatePath("/admin/settings/password");
-    return { success: "تم تغيير كلمة المرور بنجاح" };
+    return { success: "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة" };
   });
 }
 

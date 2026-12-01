@@ -2,7 +2,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { db } from "@/lib/db";
 import { admins } from "@/lib/schema";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import {
   clearFailures,
@@ -62,10 +62,32 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
+  session: {
+    strategy: "jwt",
+    maxAge: 7 * 24 * 60 * 60, // 7 days (Auth.js default is 30)
+  },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role;
+        token.authTime = Date.now();
+        return token;
+      }
+
+      // Revoke sessions issued before the admin's credentials last changed.
+      // admins.updatedAt is only written by changePassword, so it doubles as
+      // "credentials changed at". Tokens from before this check existed have
+      // no authTime and are revoked once. Fails closed if the DB is down.
+      if (!token.sub || typeof token.authTime !== "number") return null;
+      try {
+        const admin = await db.query.admins.findFirst({
+          where: eq(admins.id, token.sub),
+          columns: { updatedAt: true },
+        });
+        if (!admin || admin.updatedAt.getTime() > token.authTime) return null;
+      } catch (e) {
+        console.error("[auth] session check failed:", e);
+        return null;
       }
       return token;
     },

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
+  BookOpen,
+  Palette,
   LayoutDashboard,
   Settings,
   User,
@@ -26,8 +28,10 @@ const adminLinks = [
   { label: "عني", href: "/admin/about", icon: Info },
   { label: "الخدمات", href: "/admin/services", icon: Briefcase },
   { label: "أعمالي السابقة", href: "/admin/works", icon: FolderOpen },
+  { label: "قرأت مؤخرًا", href: "/admin/books", icon: BookOpen },
   { label: "الأسعار", href: "/admin/pricing", icon: CreditCard },
   { label: "روابط التواصل", href: "/admin/social", icon: Share2 },
+  { label: "الهوية البصرية", href: "/admin/brand", icon: Palette },
   { label: "تغيير كلمة المرور", href: "/admin/settings/password", icon: User },
 ];
 

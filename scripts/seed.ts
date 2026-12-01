@@ -140,7 +140,7 @@ async function seed() {
         name: "مراجعة الكتب",
         description:
           "مراجعات كتب احترافية وجذابة عبر الفيديو والصور، تركز على أهم المحتوى",
-        icon: "book",
+        icon: "open-book",
         displayOrder: 0,
         isVisible: true,
       },
@@ -148,21 +148,21 @@ async function seed() {
         name: "الترويج على وسائل التواصل",
         description:
           "محتوى تسويقي مخصص لتطبيقات TikTok و Instagram بصيغ جذابة وفعالة",
-        icon: "sparkles",
+        icon: "sparkle",
         displayOrder: 1,
         isVisible: true,
       },
       {
         name: "تصوير Reels",
         description: "محتوى فيديو عالي الجودة مخصص للكتب والعلامات التجارية",
-        icon: "camera",
+        icon: "star",
         displayOrder: 2,
         isVisible: true,
       },
       {
         name: "التسويق الثقافي",
         description: "استراتيجيات تسويق متكاملة لتعزيز المحتوى الثقافي والكتب",
-        icon: "trending",
+        icon: "loop-arrow",
         displayOrder: 3,
         isVisible: true,
       },

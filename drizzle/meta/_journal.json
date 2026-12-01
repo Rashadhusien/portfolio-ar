@@ -22,6 +22,27 @@
       "when": 1792367548531,
       "tag": "0002_login_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796140985605,
+      "tag": "0003_section_texts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796147074603,
+      "tag": "0004_service_doodle_icons",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796159264728,
+      "tag": "0005_books",
+      "breakpoints": true
     }
   ]
 }

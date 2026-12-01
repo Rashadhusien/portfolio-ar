@@ -1,37 +1,40 @@
 import React from "react";
-import type { Metadata } from "next";
-import { Cairo, Noto_Sans_Arabic } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Noto_Sans_Arabic } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "sonner";
 
 import "./globals.css";
-import { cn } from "@/lib/utils";
+import { getSiteUrl } from "@/lib/site-url";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-// const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
-
-const cairoFont = Cairo({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cairo",
-});
-
-const fontSans = Noto_Sans_Arabic({
+// Admin panel text. The public site sets its own brand fonts in
+// app/(site)/layout.tsx.
+const sansFont = Noto_Sans_Arabic({
   subsets: ["arabic"],
   variable: "--font-sans",
+  display: "swap",
 });
 
+// Defaults for every route; the homepage overrides them from the
+// site settings stored in the database (see generateMetadata in app/(site)/page.tsx).
 export const metadata: Metadata = {
-  title: "Books With Arwa | مراجعات كتب وصناعة محتوى ثقافي",
+  metadataBase: getSiteUrl(),
+  title: {
+    default: "Books With Arwa | مراجعات كتب وصناعة محتوى ثقافي",
+    template: "%s | Books With Arwa",
+  },
   description:
     "منصة متخصصة في مراجعات الكتب والتسويق الثقافي على وسائل التواصل الاجتماعي",
-  generator: "v0.app",
   openGraph: {
-    title: "Books With Arwa | مراجعات كتب وصناعة محتوى ثقافي",
-    description:
-      "منصة متخصصة في مراجعات الكتب والتسويق الثقافي على وسائل التواصل الاجتماعي",
+    type: "website",
     locale: "ar_EG",
+    siteName: "Books With Arwa",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fbf4e8" // brand paper,
 };
 
 export default function RootLayout({
@@ -43,13 +46,19 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={cn(cairoFont.variable, fontSans.variable, "font-sans")}
+      className={sansFont.variable}
+      suppressHydrationWarning
     >
       <head>
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/favicon.ico" />
+        {/* Marks JS as available before first paint so the hero intro can
+            start from its hidden state without a flash (see globals.css). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
       </head>
-      <body className="font-cairo antialiased bg-background text-foreground">
+      <body>
         <SessionProvider>
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster position="top-center" richColors dir="rtl" />

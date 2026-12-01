@@ -1,71 +1,61 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import { useGSAP } from "@gsap/react";
-import { createScrollReveal } from "@/lib/gsap";
-import { BookOpen, Sparkles, Camera, TrendingUp } from "lucide-react";
+import { drawDoodles, stickIn } from "@/lib/gsap";
 import { services as fallbackServices } from "@/lib/data";
+import { resolveServiceIcon } from "@/lib/service-icons";
+import { Doodle, WashiTape } from "@/components/brand";
 
-const iconMap = {
-  book: BookOpen,
-  sparkles: Sparkles,
-  camera: Camera,
-  trending: TrendingUp,
+type ServicesData = {
+  title: string;
+  items: { id: string; name: string; description: string; icon: string }[];
 };
 
-export function Services({ data }: { data?: { title: string; items: { id: string; name: string; description: string; icon: keyof typeof iconMap }[] } }) {
+/** Paper cards, each illustrated with a doodle instead of an icon. */
+export function Services({ data }: { data?: ServicesData }) {
   const container = useRef<HTMLElement>(null);
   const { title, items } = data ?? fallbackServices;
 
-  useGSAP(
-    () => {
-      createScrollReveal(".service-card", container);
-    },
-    { scope: container },
-  );
+  useGSAP(() => {
+    stickIn(container, "[data-stick]");
+    drawDoodles(container);
+  }, { scope: container });
 
   return (
-    <section id="services" ref={container} className="py-20 px-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4 text-balance">
+    <section id="services" ref={container} className="section-space border-t-[3px] border-walnut bg-paper">
+      <div className="container-page">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <WashiTape as="h2" variant="mustard" data-stick>
             {title}
-          </h2>
-          <div className="w-12 h-1 bg-accent rounded-full"></div>
-        </div>
-
-        {/* Services grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {items.map((service) => {
-            const Icon = iconMap[service.icon];
-            return (
-              <div
-                key={service.id}
-                className="service-card group p-8 bg-background rounded-lg border border-border hover:border-accent hover:shadow-lg transition-all duration-300"
-              >
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="w-14 h-14 rounded-lg bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center group-hover:from-accent/20 group-hover:to-accent/20 transition-colors">
-                    <Icon className="w-6 h-6 text-primary group-hover:text-accent transition-colors" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-foreground pt-2">
-                    {service.name}
-                  </h3>
-                </div>
-                <p className="text-muted-foreground leading-relaxed">
-                  {service.description}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Additional services note */}
-        <div className="mt-12 p-6 bg-secondary/10 rounded-lg border border-secondary/20">
-          <p className="text-center text-muted-foreground">
-            نقدم خدمات إضافية مخصصة تناسب احتياجات علامتك التجارية أو دار نشرك.
-            تواصلي معي لمعرفة المزيد.
+          </WashiTape>
+          <p className="max-w-[30rem] text-[1.0625rem] leading-8 text-ink-muted">
+            عندك فكرة مختلفة لكتابك أو لدار النشر؟{" "}
+            <Link href="#contact" className="font-semibold text-coral-deep underline underline-offset-4 hover:decoration-2">
+              ابعتلي
+            </Link>{" "}
+            ونعمل خدمة على مقاسك.
           </p>
         </div>
+
+        <ul className="mt-12 grid gap-6 sm:grid-cols-2">
+          {items.map((service) => (
+            <li
+              key={service.id}
+              data-stick
+              className="flex gap-5 rounded-card border border-line bg-paper-raised p-6 shadow-brand-card sm:p-7"
+            >
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blush">
+                <Doodle name={resolveServiceIcon(service.icon)} className="h-10 w-10" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="font-display text-[1.6rem] leading-tight text-ink">{service.name}</h3>
+                <p className="mt-2 text-[1.0625rem] leading-8 text-ink-muted">{service.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -15,6 +15,12 @@ const siteSettingsSchema = z.object({
   ogLocale: z.string().min(1, "اللغة مطلوبة"),
   faviconUrl: safeImageSrc("رابط الأيقونة غير صالح").optional(),
   logoUrl: safeImageSrc("رابط الشعار غير صالح").optional(),
+  servicesTitle: z.string().trim().min(1, "عنوان قسم الخدمات مطلوب").max(80),
+  portfolioTitle: z.string().trim().min(1, "عنوان قسم الأعمال مطلوب").max(80),
+  pricingTitle: z.string().trim().min(1, "عنوان قسم الأسعار مطلوب").max(80),
+  booksTitle: z.string().trim().min(1, "عنوان قسم الكتب مطلوب").max(80),
+  // Empty hides the note.
+  pricingNote: z.string().trim().max(500, "الملاحظة طويلة جدًا"),
 });
 
 const contactInfoSchema = z.object({
@@ -41,6 +47,11 @@ export async function updateSiteSettings(formData: FormData) {
       ogLocale: formData.get("ogLocale"),
       faviconUrl: formData.get("faviconUrl") || undefined,
       logoUrl: formData.get("logoUrl") || undefined,
+      servicesTitle: formData.get("servicesTitle"),
+      portfolioTitle: formData.get("portfolioTitle"),
+      pricingTitle: formData.get("pricingTitle"),
+      booksTitle: formData.get("booksTitle"),
+      pricingNote: formData.get("pricingNote") ?? "",
     });
 
     if (!validatedFields.success) {

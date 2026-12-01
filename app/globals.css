@@ -4,120 +4,403 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  scroll-behavior: smooth;
-}
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-}
-
+/*
+ * Design direction — "Arwa's reading corner in the evening": pale stone
+ * paper, dark warm ink, a bottle-green library lamp. Low-chroma ground
+ * (not cream), one accent kept small on screen, a dark "screening room"
+ * for the video work.
+ *
+ * Token values are HSL channels so they work with Tailwind's
+ * hsl(var(--token) / <alpha>) colour config and the shadcn admin UI.
+ */
 @layer base {
   :root {
-    /* Warm, earthy BookToker palette - yellow and brown tones */
-    --background: 45 25% 98%;
-    --foreground: 25 30% 25%;
-    --card: 45 20% 96%;
-    --card-foreground: 25 30% 25%;
-    --popover: 45 20% 96%;
-    --popover-foreground: 25 30% 25%;
-    --primary: 35 60% 45%;
-    --primary-foreground: 45 25% 98%;
-    --secondary: 45 40% 85%;
-    --secondary-foreground: 25 30% 25%;
-    --muted: 45 25% 90%;
-    --muted-foreground: 25 25% 45%;
-    --accent: 45 70% 60%;
-    --accent-foreground: 25 30% 25%;
-    --destructive: 15 70% 50%;
-    --destructive-foreground: 45 25% 98%;
-    --border: 35 20% 85%;
-    --input: 35 20% 85%;
-    --ring: 45 60% 50%;
-    --chart-1: 45 70% 60%;
-    --chart-2: 35 60% 45%;
-    --chart-3: 25 50% 40%;
-    --chart-4: 15 60% 35%;
-    --chart-5: 5 70% 30%;
-    --radius: 0.625rem;
-    --sidebar-background: 35 25% 95%;
-    --sidebar-foreground: 25 30% 25%;
-    --sidebar-primary: 35 60% 45%;
-    --sidebar-primary-foreground: 45 25% 98%;
-    --sidebar-accent: 45 40% 85%;
-    --sidebar-accent-foreground: 25 30% 25%;
-    --sidebar-border: 35 20% 85%;
-    --sidebar-ring: 45 60% 50%;
-    --sidebar: 45 20% 96%;
-  }
-  .dark {
-    --background: 25 30% 15%;
-    --foreground: 45 25% 95%;
-    --card: 25 25% 20%;
-    --card-foreground: 45 25% 95%;
-    --popover: 25 25% 20%;
-    --popover-foreground: 45 25% 95%;
-    --primary: 45 60% 55%;
-    --primary-foreground: 25 30% 15%;
-    --secondary: 35 30% 25%;
-    --secondary-foreground: 45 25% 95%;
-    --muted: 25 20% 25%;
-    --muted-foreground: 45 25% 70%;
-    --accent: 45 70% 65%;
-    --accent-foreground: 25 30% 15%;
-    --destructive: 15 70% 55%;
-    --destructive-foreground: 45 25% 95%;
-    --border: 35 20% 30%;
-    --input: 35 20% 30%;
-    --ring: 45 60% 60%;
-    --chart-1: 45 70% 65%;
-    --chart-2: 35 60% 55%;
-    --chart-3: 25 50% 50%;
-    --chart-4: 15 60% 45%;
-    --chart-5: 5 70% 40%;
-    --sidebar-background: 25 25% 18%;
-    --sidebar-foreground: 45 25% 95%;
-    --sidebar-primary: 45 60% 55%;
-    --sidebar-primary-foreground: 25 30% 15%;
-    --sidebar-accent: 35 30% 25%;
-    --sidebar-accent-foreground: 45 25% 95%;
-    --sidebar-border: 35 20% 30%;
-    --sidebar-ring: 45 60% 60%;
-    --sidebar: 25 25% 20%;
-  }
-  .theme {
-    --font-sans: var(--font-sans);
-  }
-  * {
-    @apply border-border outline-ring;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
-}
+    /* Ground & ink */
+    --background: 40 14% 96%; /* stone paper */
+    --foreground: 30 18% 11%; /* warm ink, never pure black */
+    --card: 40 12% 92%; /* surface: 4 points off the ground */
+    --card-foreground: 30 18% 11%;
+    --popover: 40 14% 97%;
+    --popover-foreground: 30 18% 11%;
 
-@layer base {
+    /* Accent: bottle green — buttons, links, the one highlighted plan */
+    --primary: 158 48% 22%;
+    --primary-foreground: 40 14% 96%;
+
+    --secondary: 40 10% 89%;
+    --secondary-foreground: 30 18% 11%;
+    --muted: 40 10% 89%;
+    --muted-foreground: 30 8% 34%;
+    /* shadcn uses accent as a quiet hover surface (menus, sidebar) */
+    --accent: 40 11% 88%;
+    --accent-foreground: 30 18% 11%;
+
+    --destructive: 4 65% 42%;
+    --destructive-foreground: 40 14% 96%;
+    --border: 35 10% 83%;
+    --input: 35 8% 52%; /* 3:1 against the ground for form controls */
+    --ring: 158 48% 22%;
+
+    /* Screening room (dark section) */
+    --night: 30 14% 9%;
+    --night-surface: 30 10% 14%;
+    --night-ink: 40 14% 92%;
+    --night-muted: 40 8% 70%;
+
+    --chart-1: 158 48% 22%;
+    --chart-2: 158 30% 40%;
+    --chart-3: 30 18% 30%;
+    --chart-4: 40 10% 60%;
+    --chart-5: 4 65% 42%;
+    --radius: 0.875rem; /* 14px cards */
+
+    --sidebar-background: 40 12% 93%;
+    --sidebar-foreground: 30 18% 11%;
+    --sidebar-primary: 158 48% 22%;
+    --sidebar-primary-foreground: 40 14% 96%;
+    --sidebar-accent: 40 11% 88%;
+    --sidebar-accent-foreground: 30 18% 11%;
+    --sidebar-border: 35 10% 83%;
+    --sidebar-ring: 158 48% 22%;
+    --sidebar: 40 12% 93%;
+
+    /* Motion tokens */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+    --t-press: 140ms;
+    --t-hover: 180ms;
+    --t-ui: 240ms;
+  }
+
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   * {
     @apply border-border;
   }
-  html {
-    font-family: var(--font-cairo), system-ui, sans-serif;
-  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Themed browser surfaces */
+  ::selection {
+    background: hsl(var(--primary) / 0.18);
+    color: hsl(var(--foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Anchored sections clear the sticky header */
+  section[id] {
+    scroll-margin-top: 5rem;
   }
 }
 
 @layer components {
-  .font-cairo {
-    font-family: var(--font-cairo), system-ui, sans-serif;
+  /*
+   * Type scale — five sizes, Arabic-tuned: no letter-spacing (it breaks
+   * Arabic joining) and taller leading than Latin rules suggest, because
+   * Naskh ascenders/descenders clip at tight line-heights.
+   */
+  .type-display {
+    font-family: var(--font-display), serif;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 1.55rem + 3.8vw, 4.5rem);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .type-h2 {
+    font-family: var(--font-display), serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 1.55rem + 1.8vw, 3rem);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .type-h3 {
+    font-weight: 600;
+    font-size: 1.375rem;
+    line-height: 1.55;
+  }
+  .type-body {
+    font-size: 1.125rem;
+    line-height: 1.85;
+  }
+  .type-small {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+  .measure {
+    max-width: 65ch;
   }
 
-  .font-mono {
-    font-family: var(--font-jetbrains-mono), monospace;
+  .container-page {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section-space {
+    padding-block: clamp(5.5rem, 3.5rem + 7vw, 10rem);
+  }
+
+  /* Buttons: flat, one fill colour, fully round — decided once */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background-color var(--t-hover) var(--ease-out),
+      color var(--t-hover) var(--ease-out),
+      transform var(--t-press) var(--ease-out);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .btn-primary {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  .btn-quiet {
+    background: hsl(var(--foreground) / 0.06);
+    color: hsl(var(--foreground));
+  }
+  .btn-inverse {
+    background: hsl(var(--primary-foreground));
+    color: hsl(var(--primary));
+  }
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background: hsl(158 48% 16%);
+    }
+    .btn-quiet:hover {
+      background: hsl(var(--foreground) / 0.1);
+    }
+    .btn-inverse:hover {
+      background: hsl(40 14% 100%);
+    }
+  }
+
+  /* Inline text link: underline that thickens on hover (no colour jump) */
+  .link {
+    color: hsl(var(--primary));
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-thickness var(--t-hover) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+}
+
+/*
+ * Hero intro: when JS is available and motion is allowed, hero pieces start
+ * hidden so they can be revealed without a flash. Failsafe: if the
+ * animation script never runs, they become visible after 2.5s anyway.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-hero] {
+    opacity: 0;
+    animation: hero-failsafe 0s linear 2.5s forwards;
+  }
+}
+@keyframes hero-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================================================
+ * Books with Arwa brand (public site only)
+ *
+ * Source: the "Books with Arwa" design system (tokens.css). Raw colours are
+ * RGB channels so Tailwind can apply opacity (bg-coral/20). The `.brand`
+ * class sits on the public site's layout (app/(site)/layout.tsx) and remaps
+ * the shadcn semantic tokens to the brand, so the admin panel keeps its own
+ * neutral palette.
+ * ========================================================================= */
+:root {
+  --c-paper: 251 244 232;
+  --c-paper-raised: 255 253 248;
+  --c-blush: 243 207 201;
+  --c-coral: 217 87 63; /* white on coral only for 24px+ bold (3.9:1) */
+  --c-coral-deep: 181 64 44; /* buttons, links, small red text (white 5.6:1) */
+  --c-bow: 163 38 42; /* the 🎀 mark, ratings, hearts: one per screen */
+  --c-mustard: 242 179 61; /* label boxes, stars; text on it is always ink */
+  --c-clover: 111 143 94;
+  --c-clover-deep: 78 107 64;
+  --c-walnut: 122 74 43; /* shelf lines, heavy dividers */
+  --c-ink: 43 33 28;
+  --c-ink-muted: 100 83 74;
+  --c-line: 230 214 195; /* hairlines only, never text */
+  --c-chalk: 255 255 255;
+
+  --shadow-brand-card: 0 10px 24px -12px rgb(122 74 43 / 0.45);
+  --shadow-brand-sticker: 0 3px 0 rgb(43 33 28 / 0.18);
+  --shadow-brand-title: 3px 3px 0 rgb(181 64 44);
+}
+
+.brand {
+  /* shadcn semantic tokens, remapped (HSL triplets) */
+  --background: 38 70% 95%; /* paper */
+  --foreground: 20 21% 14%; /* ink */
+  --card: 43 100% 99%; /* paper-raised */
+  --card-foreground: 20 21% 14%;
+  --popover: 43 100% 99%;
+  --popover-foreground: 20 21% 14%;
+  --primary: 9 61% 44%; /* coral-deep */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 9 64% 87%; /* blush */
+  --secondary-foreground: 20 21% 14%;
+  --muted: 33 41% 83%; /* line */
+  --muted-foreground: 21 15% 34%; /* ink-muted, 6.7:1 on paper */
+  --accent: 9 64% 87%;
+  --accent-foreground: 20 21% 14%;
+  --destructive: 358 62% 39%; /* bow */
+  --destructive-foreground: 0 0% 100%;
+  --border: 33 41% 83%;
+  --input: 21 15% 34%;
+  --ring: 39 87% 59%; /* mustard */
+  /* Dark band (portfolio) until the sections are rebuilt: coral-deep keeps
+     its small text readable (chalk 5.6:1, night-muted 5.0:1). */
+  --night: 9 61% 44%;
+  --night-surface: 358 62% 39%;
+  --night-ink: 0 0% 100%;
+  --night-muted: 13 83% 95%;
+  --radius: 14px;
+
+  --font-sans: var(--font-brand-body);
+  --font-display: var(--font-brand-display);
+
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-brand-body), system-ui, sans-serif;
+  /* Lalezar ships one weight: never fake a bold */
+  font-synthesis: none;
+  /* Tilted stickers must never cause sideways scrolling. `clip` (unlike
+     `hidden`) does not create a scroll container, so sticky stays sticky. */
+  overflow-x: clip;
+}
+
+/* Paint the page behind the brand wrapper (overscroll, short pages). */
+body:has(> .brand),
+body:has(> * > .brand) {
+  background: rgb(var(--c-paper));
+}
+
+.brand ::selection {
+  background: rgb(var(--c-mustard) / 0.55);
+  color: rgb(var(--c-ink));
+}
+
+/* Brand focus ring: mustard (as specified) with a thin ink halo, because
+   mustard alone is only 1.7:1 against paper. */
+.brand :focus-visible {
+  outline: 3px solid rgb(var(--c-mustard));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgb(var(--c-ink));
+  border-radius: 4px;
+}
+
+/* Lalezar has a single weight; headings must not request 700. */
+.brand .type-display,
+.brand .type-h2 {
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+@media (hover: hover) {
+  .brand .btn-primary:hover {
+    background: rgb(var(--c-bow));
+  }
+}
+
+@layer utilities {
+  .text-shadow-title {
+    text-shadow: var(--shadow-brand-title);
+  }
+  /* Doodles are ink line art; on coral or photos they turn chalk. */
+  .doodle-chalk {
+    filter: brightness(0) invert(1);
+  }
+}
+
+/* ---------- Brand components (components/brand) ---------- */
+@layer components {
+  /* Washi tape: torn edges, slight tilt, two bow-red dots at the ends. */
+  .bwa-tape {
+    position: relative;
+    display: inline-block;
+    padding: 0.35rem 1.75rem;
+    font-family: var(--font-brand-display), sans-serif;
+    font-weight: 400;
+    line-height: 1.3;
+    border-radius: 4px;
+    box-shadow: var(--shadow-brand-sticker);
+    /* `rotate` (not `transform`) so entrance animations can scale it
+       without losing the tilt. */
+    rotate: var(--tape-tilt, -2deg);
+    clip-path: polygon(0 6%, 3% 0, 6% 8%, 9% 0, 12% 6%, 100% 0, 98% 12%, 100% 25%, 97% 40%, 100% 55%, 98% 70%, 100% 85%, 97% 100%, 0 100%, 2% 85%, 0 70%, 3% 55%, 0 40%, 2% 25%);
+  }
+  .bwa-tape::before,
+  .bwa-tape::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: rgb(var(--c-bow));
+    opacity: 0.85;
+    transform: translateY(-50%);
+  }
+  .bwa-tape::before { left: 0.6rem; }
+  .bwa-tape::after { right: 0.6rem; }
+
+  /* Mustard stars outlined in ink, as on the reels. */
+  .bwa-stars {
+    color: rgb(var(--c-mustard));
+    -webkit-text-stroke: 1px rgb(var(--c-ink));
+    letter-spacing: 2px;
   }
 }

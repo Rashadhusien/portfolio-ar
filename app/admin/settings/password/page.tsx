@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,9 +13,9 @@ import {
 } from "@/components/ui/card";
 import { changePassword } from "@/lib/actions/auth.actions";
 import { toast } from "sonner";
+import { signOut } from "next-auth/react";
 
 export default function PasswordChangePage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -31,11 +30,8 @@ export default function PasswordChangePage() {
         toast.error(result.error);
       } else {
         toast.success(result.success);
-        // Reset form
-        const form = document.getElementById(
-          "password-form",
-        ) as HTMLFormElement;
-        form?.reset();
+        // All sessions (including this one) were revoked by the change.
+        await signOut({ redirectTo: "/admin/login" });
       }
     } catch (error) {
       setError("حدث خطأ أثناء تحديث كلمة المرور");
