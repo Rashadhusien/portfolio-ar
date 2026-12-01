@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { getSiteUrl } from "@/lib/site-url";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 // Display: Amiri, a classical Naskh designed for typesetting Arabic books —
@@ -24,15 +25,20 @@ const sansFont = Noto_Sans_Arabic({
   display: "swap",
 });
 
+// Defaults for every route; the homepage overrides them from the
+// site settings stored in the database (see generateMetadata in app/page.tsx).
 export const metadata: Metadata = {
-  title: "Books With Arwa | مراجعات كتب وصناعة محتوى ثقافي",
+  metadataBase: getSiteUrl(),
+  title: {
+    default: "Books With Arwa | مراجعات كتب وصناعة محتوى ثقافي",
+    template: "%s | Books With Arwa",
+  },
   description:
     "منصة متخصصة في مراجعات الكتب والتسويق الثقافي على وسائل التواصل الاجتماعي",
   openGraph: {
-    title: "Books With Arwa | مراجعات كتب وصناعة محتوى ثقافي",
-    description:
-      "منصة متخصصة في مراجعات الكتب والتسويق الثقافي على وسائل التواصل الاجتماعي",
+    type: "website",
     locale: "ar_EG",
+    siteName: "Books With Arwa",
   },
 };
 

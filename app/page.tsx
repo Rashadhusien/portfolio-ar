@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { About } from "@/components/about";
@@ -18,8 +19,44 @@ import {
 } from "@/lib/data-server";
 import { isSafeImageSrc, isSafeLink, isSafeMediaSrc } from "@/lib/validation/url";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// Statically generated. Admin Server Actions call revalidatePath("/") after
+// every change, so edits show up immediately; the hourly revalidation is only
+// a safety net for changes made directly in the database.
+export const revalidate = 3600;
+
+const DEFAULT_OG_IMAGE = "/hero-image.jpeg";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [settings, hero] = await Promise.all([getSiteSettings(), getHeroContent()]);
+  const image =
+    hero?.profileImageUrl && isSafeImageSrc(hero.profileImageUrl)
+      ? hero.profileImageUrl
+      : DEFAULT_OG_IMAGE;
+  const favicon =
+    settings.faviconUrl && isSafeImageSrc(settings.faviconUrl) ? settings.faviconUrl : null;
+
+  return {
+    title: { absolute: settings.metaTitle },
+    description: settings.metaDescription,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      url: "/",
+      title: settings.metaTitle,
+      description: settings.metaDescription,
+      siteName: settings.brandName,
+      locale: settings.ogLocale,
+      images: [{ url: image, alt: hero?.profileImageAlt || settings.brandName }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: settings.metaTitle,
+      description: settings.metaDescription,
+      images: [image],
+    },
+    ...(favicon && { icons: { icon: favicon, apple: favicon } }),
+  };
+}
 
 export default async function Page() {
   const [siteSettings, hero, about, services, works, pricing, contact, social] =

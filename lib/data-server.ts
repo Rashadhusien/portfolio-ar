@@ -1,8 +1,8 @@
+import { cache } from "react";
 import { db } from "@/lib/db";
-import { 
-  siteSettings, heroContent, aboutContent, aboutFeatures, aboutStats,
-  services, previousWorks, pricingPackages, pricingFeatures, 
-  contactInfo, socialLinks 
+import {
+  aboutFeatures, aboutStats, services, previousWorks, pricingPackages,
+  pricingFeatures, socialLinks,
 } from "@/lib/schema";
 import { eq, asc } from "drizzle-orm";
 
@@ -11,95 +11,115 @@ const fallbackSiteSettings = {
   metaTitle: "Books With Arwa | مراجعات كتب وصناعة محتوى ثقافي",
   metaDescription: "منصة متخصصة في مراجعات الكتب والتسويق الثقافي على وسائل التواصل الاجتماعي",
   ogLocale: "ar_EG",
+  faviconUrl: null as string | null,
+  logoUrl: null as string | null,
 };
 
-export async function getSiteSettings() {
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+
+/**
+ * Runs a public read. The homepage is statically generated (ISR), so:
+ * - at build time a DB failure falls back to the bundled content, which keeps
+ *   builds without a database (CI) working;
+ * - at runtime the error is logged and rethrown, so Next keeps serving the
+ *   last good page instead of caching an empty one.
+ */
+async function load<T>(name: string, query: () => Promise<T>, fallback: T): Promise<T> {
   try {
-    const settings = await db.query.siteSettings.findFirst();
-    return settings || fallbackSiteSettings;
-  } catch {
-    return fallbackSiteSettings;
+    return await query();
+  } catch (e) {
+    if (isBuildPhase) {
+      console.warn(`[data] ${name}: database unavailable at build time, using fallback`);
+      return fallback;
+    }
+    console.error(`[data] ${name} failed:`, e);
+    throw e;
   }
 }
 
-export async function getHeroContent() {
-  try {
-    return await db.query.heroContent.findFirst();
-  } catch {
-    return null;
-  }
+// cache(): shared between generateMetadata and the page within one render.
+export const getSiteSettings = cache(async () => {
+  const settings = await load("getSiteSettings", () => db.query.siteSettings.findFirst(), undefined);
+  return settings ?? fallbackSiteSettings;
+});
+
+export const getHeroContent = cache(() =>
+  load("getHeroContent", () => db.query.heroContent.findFirst(), undefined),
+);
+
+export function getAboutContent() {
+  return load(
+    "getAboutContent",
+    async () => {
+      const [content, features, stats] = await Promise.all([
+        db.query.aboutContent.findFirst(),
+        db.query.aboutFeatures.findMany({
+          orderBy: [asc(aboutFeatures.displayOrder), asc(aboutFeatures.createdAt)],
+        }),
+        db.query.aboutStats.findMany({
+          where: eq(aboutStats.isVisible, true),
+          orderBy: [asc(aboutStats.displayOrder), asc(aboutStats.createdAt)],
+        }),
+      ]);
+      return { content, features, stats };
+    },
+    { content: undefined, features: [], stats: [] },
+  );
 }
 
-export async function getAboutContent() {
-  try {
-    const content = await db.query.aboutContent.findFirst();
-    const features = await db.query.aboutFeatures.findMany({
-      orderBy: [asc(aboutFeatures.displayOrder), asc(aboutFeatures.createdAt)],
-    });
-    const stats = await db.query.aboutStats.findMany({
-      where: eq(aboutStats.isVisible, true),
-      orderBy: [asc(aboutStats.displayOrder), asc(aboutStats.createdAt)],
-    });
-    return { content, features, stats };
-  } catch {
-    return { content: null, features: [], stats: [] };
-  }
+export function getServices() {
+  return load(
+    "getServices",
+    () =>
+      db.query.services.findMany({
+        where: eq(services.isVisible, true),
+        orderBy: [asc(services.displayOrder), asc(services.createdAt)],
+      }),
+    [],
+  );
 }
 
-export async function getServices() {
-  try {
-    return await db.query.services.findMany({
-      where: eq(services.isVisible, true),
-      orderBy: [asc(services.displayOrder), asc(services.createdAt)],
-    });
-  } catch {
-    return [];
-  }
+export function getPreviousWorks() {
+  return load(
+    "getPreviousWorks",
+    () =>
+      db.query.previousWorks.findMany({
+        where: eq(previousWorks.isVisible, true),
+        orderBy: [asc(previousWorks.displayOrder), asc(previousWorks.createdAt)],
+      }),
+    [],
+  );
 }
 
-export async function getPreviousWorks() {
-  try {
-    return await db.query.previousWorks.findMany({
-      where: eq(previousWorks.isVisible, true),
-      orderBy: [asc(previousWorks.displayOrder), asc(previousWorks.createdAt)],
-    });
-  } catch {
-    return [];
-  }
-}
-
-export async function getPricingPackages() {
-  try {
-    const packages = await db.query.pricingPackages.findMany({
-      where: eq(pricingPackages.isVisible, true),
-      orderBy: [asc(pricingPackages.displayOrder), asc(pricingPackages.createdAt)],
-      with: {
-        features: {
-          orderBy: [asc(pricingFeatures.displayOrder), asc(pricingFeatures.createdAt)],
+export function getPricingPackages() {
+  return load(
+    "getPricingPackages",
+    () =>
+      db.query.pricingPackages.findMany({
+        where: eq(pricingPackages.isVisible, true),
+        orderBy: [asc(pricingPackages.displayOrder), asc(pricingPackages.createdAt)],
+        with: {
+          features: {
+            orderBy: [asc(pricingFeatures.displayOrder), asc(pricingFeatures.createdAt)],
+          },
         },
-      },
-    });
-    return packages;
-  } catch {
-    return [];
-  }
+      }),
+    [],
+  );
 }
 
-export async function getContactInfo() {
-  try {
-    return await db.query.contactInfo.findFirst();
-  } catch {
-    return null;
-  }
+export function getContactInfo() {
+  return load("getContactInfo", () => db.query.contactInfo.findFirst(), undefined);
 }
 
-export async function getSocialLinks() {
-  try {
-    return await db.query.socialLinks.findMany({
-      where: eq(socialLinks.isVisible, true),
-      orderBy: [asc(socialLinks.displayOrder), asc(socialLinks.createdAt)],
-    });
-  } catch {
-    return [];
-  }
+export function getSocialLinks() {
+  return load(
+    "getSocialLinks",
+    () =>
+      db.query.socialLinks.findMany({
+        where: eq(socialLinks.isVisible, true),
+        orderBy: [asc(socialLinks.displayOrder), asc(socialLinks.createdAt)],
+      }),
+    [],
+  );
 }
