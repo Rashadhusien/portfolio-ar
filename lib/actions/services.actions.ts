@@ -16,7 +16,7 @@ import {
 const serviceSchema = z.object({
   name: z.string().min(1, "الاسم مطلوب"),
   description: z.string().min(1, "الوصف مطلوب"),
-  icon: z.enum(["book", "sparkles", "camera", "trending"], { errorMap: () => ({ message: "الأيقونة غير صالحة" }) }),
+  icon: z.enum(["book", "sparkles", "camera", "trending"], { error: "الأيقونة غير صالحة" }),
   displayOrder: z.coerce.number().int().min(0).default(0),
   isVisible: z.coerce.boolean().default(true),
 });

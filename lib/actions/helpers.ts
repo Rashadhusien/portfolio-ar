@@ -24,7 +24,7 @@ export function isUuid(id: unknown): id is string {
 }
 
 export function firstIssue(error: z.ZodError) {
-  return error.errors[0]?.message ?? MESSAGES.invalidData;
+  return error.issues[0]?.message ?? MESSAGES.invalidData;
 }
 
 /** For admin read helpers: throws so the admin error boundary handles it. */
