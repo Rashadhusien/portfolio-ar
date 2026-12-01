@@ -8,6 +8,8 @@ import { Pricing } from "@/components/pricing";
 import { Contact } from "@/components/contact";
 import { Footer } from "@/components/footer";
 import { Books, type BookItem } from "@/components/books";
+import { SeasonStrip } from "@/components/brand";
+import { resolveSeason } from "@/lib/seasons";
 import { navLinks } from "@/lib/data";
 import { BOOK_COVER_TONES, BOOK_GENRES, type BookCoverTone, type BookGenre } from "@/lib/books";
 import {
@@ -203,11 +205,15 @@ export default async function Page() {
   }));
   const links = bookItems.length ? navLinks : navLinks.filter((l) => l.href !== "#books");
 
+  // "auto" follows the calendar; the hourly revalidation switches it on time.
+  const season = resolveSeason(siteSettings.seasonTheme);
+
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen" data-season={season ?? undefined}>
+      {season && <SeasonStrip season={season} />}
       {bookItems.length > 0 && <BooksJsonLd books={bookItems} />}
       <Header links={links} />
-      <Hero data={heroProps} />
+      <Hero data={heroProps} season={season} />
       <About data={aboutProps} />
       <Services data={servicesProps} />
       <Portfolio data={portfolioProps} />

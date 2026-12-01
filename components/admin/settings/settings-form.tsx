@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/card";
 import { updateSiteSettings } from "@/lib/actions/settings.actions";
 import { toast } from "sonner";
+import { SEASON_SETTINGS, SEASON_SETTING_LABELS } from "@/lib/seasons";
 
 interface SettingsFormProps {
   initialData: {
@@ -27,6 +28,7 @@ interface SettingsFormProps {
     portfolioTitle?: string;
     pricingTitle?: string;
     booksTitle?: string;
+    seasonTheme?: string;
     pricingNote?: string;
   };
 }
@@ -118,6 +120,33 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
               defaultValue={initialData.logoUrl}
             />
           </div>
+
+          <fieldset className="space-y-3 border-t pt-6">
+            <legend className="text-base font-semibold">الثيم الموسمي</legend>
+            <p className="text-sm text-muted-foreground">
+              زينة بتتحط فوق الهوية الأساسية (الألوان والخطوط زي ما هي). التغيير بيظهر في الموقع على طول.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {SEASON_SETTINGS.map((value) => (
+                <label
+                  key={value}
+                  className="flex cursor-pointer gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                >
+                  <input
+                    type="radio"
+                    name="seasonTheme"
+                    value={value}
+                    defaultChecked={(initialData.seasonTheme ?? "none") === value}
+                    className="mt-1 h-4 w-4 accent-[hsl(var(--primary))]"
+                  />
+                  <span>
+                    <span className="block font-semibold">{SEASON_SETTING_LABELS[value].label}</span>
+                    <span className="block text-sm text-muted-foreground">{SEASON_SETTING_LABELS[value].hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           <fieldset className="space-y-6 border-t pt-6">
             <legend className="text-base font-semibold">نصوص الأقسام</legend>

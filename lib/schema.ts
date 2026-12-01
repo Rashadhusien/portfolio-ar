@@ -32,6 +32,8 @@ export const siteSettings = pgTable("site_settings", {
     .notNull()
     .default("الأسعار قابلة للتفاوض حسب طبيعة التعاون والمتطلبات الخاصة"),
   booksTitle: text("books_title").notNull().default("قرأت مؤخرًا"),
+  /** none | auto | christmas | ramadan (lib/seasons.ts). */
+  seasonTheme: text("season_theme").notNull().default("none"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

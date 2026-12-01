@@ -35,7 +35,7 @@ export function WorksManager({ initialWorks }: { initialWorks: any[] }) {
       <CardHeader><div className="flex justify-between items-center"><CardTitle>أعمالي السابقة ({works.length})</CardTitle>
         <Dialog open={open} onOpenChange={(v)=>{setOpen(v); if(!v){setEditing(null); setVideoUrl(""); setIsVisible(true);}}}>
           <DialogTrigger asChild><Button onClick={()=>{setEditing(null); setVideoUrl("");}}><Plus className="h-4 w-4 ml-1"/>إضافة عمل</Button></DialogTrigger>
-          <DialogContent className="max-w-2xl"><DialogHeader><DialogTitle>{editing ? "تعديل عمل" : "إضافة عمل"}</DialogTitle></DialogHeader>
+          <DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle>{editing ? "تعديل عمل" : "إضافة عمل"}</DialogTitle></DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2"><Label>العنوان</Label><Input name="title" defaultValue={editing?.title} required /></div>
               <div className="space-y-2"><Label>الفيديو</Label>

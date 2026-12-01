@@ -17,6 +17,7 @@ export default async function SettingsPage() {
         portfolioTitle: settings.portfolioTitle,
         pricingTitle: settings.pricingTitle,
         booksTitle: settings.booksTitle,
+        seasonTheme: settings.seasonTheme,
         pricingNote: settings.pricingNote,
       }
     : {};
