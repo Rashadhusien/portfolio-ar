@@ -91,29 +91,45 @@ export function drawDoodles(scope: Scope, selector = "svg[data-doodle]") {
 
 /**
  * Stickers, tape and cards land like something pressed onto the page:
- * a quick scale-down with a little overshoot. Uses `scale` only, so CSS
- * `rotate` tilts are kept.
+ * a quick scale-down with a little overshoot.
+ *
+ * The scale runs on the Web Animations API, not GSAP: GSAP writes
+ * `rotate: none` inline whenever it animates a transform, which wiped the
+ * hand-placed tilts (tape, stickers, cards). WAAPI animates the individual
+ * `scale` property, which composes with CSS `rotate`. GSAP only toggles
+ * opacity here, which leaves transforms alone.
  */
 export function stickIn(scope: Scope, selector: string, { stagger = 0.08 } = {}) {
   const mm = gsap.matchMedia();
   mm.add(MOTION_OK, () => {
     const items = within(scope, selector);
     if (!items.length) return;
-    gsap.set(items, { opacity: 0, scale: 1.06 });
-    ScrollTrigger.batch(items, {
+    gsap.set(items, { opacity: 0 });
+    const triggers = ScrollTrigger.batch(items, {
       start: REVEAL_START,
       once: true,
-      onEnter: (batch) =>
-        gsap.to(batch, {
-          opacity: 1,
-          scale: 1,
-          duration: 0.55,
-          stagger,
-          ease: "back.out(1.7)",
-          overwrite: true,
-          clearProps: "scale",
-        }),
+      onEnter: (batch) => {
+        gsap.set(batch, { opacity: 1 });
+        (batch as HTMLElement[]).forEach((el, i) => {
+          el.animate?.(
+            [
+              { opacity: 0, scale: "1.06" },
+              { opacity: 1, scale: "1" },
+            ],
+            {
+              duration: 550,
+              delay: i * stagger * 1000,
+              easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", // back-out overshoot
+              fill: "backwards",
+            },
+          );
+        });
+      },
     });
+    return () => {
+      triggers.forEach((t) => t.kill());
+      gsap.set(items, { clearProps: "opacity" });
+    };
   });
   return mm;
 }
