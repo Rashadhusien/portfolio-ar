@@ -121,9 +121,17 @@ export function Portfolio({
           )}
         </div>
 
-        <ul className="-mx-4 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-12 pt-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-8 sm:overflow-visible sm:px-0">
+        {/* Phones: a swipeable row (the next reel peeks in). scroll-px keeps the
+            16px gutter when a card snaps; the scrollbar is hidden because the
+            peek already says "swipe", and a bar across the coral looked broken. */}
+        <ul className="-mx-4 mt-12 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-12 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-8 sm:overflow-visible sm:px-0">
           {items.map((item, i) => (
-            <li key={item.id} data-stick className="w-[72%] shrink-0 snap-start sm:w-auto" style={{ rotate: i % 2 ? "1deg" : "-1deg" }}>
+            <li
+              key={item.id}
+              data-stick
+              // Tilt only in the grid: inside the phone scroller it clipped corners.
+              className={i % 2 ? "w-[78%] shrink-0 snap-start sm:w-auto sm:[rotate:1deg]" : "w-[78%] shrink-0 snap-start sm:w-auto sm:[rotate:-1deg]"}
+            >
               <WorkReel work={item} />
               <div className="mt-4 rounded-card bg-paper-raised px-4 py-3 shadow-sticker">
                 <h3 className="font-display text-xl leading-snug text-ink">{item.title}</h3>

@@ -39,13 +39,16 @@ export function Hero({ data }: { data?: HeroData }) {
             {title}
           </StickerTitle>
 
-          <p
-            data-hero="sub"
-            className="mt-7 max-w-[34rem] rounded-card bg-paper-raised px-5 py-4 text-lg leading-8 text-ink shadow-sticker"
-            style={{ rotate: "-0.75deg" }}
-          >
-            {subtitle}
-          </p>
+          {/* GSAP moves the wrapper; the tilt lives on the inner sticker so the
+              animation can't reset it. */}
+          <div data-hero="sub" className="mt-7 max-w-[34rem]">
+            <p
+              className="rounded-card bg-paper-raised px-5 py-4 text-lg leading-8 text-ink shadow-sticker"
+              style={{ rotate: "-0.75deg" }}
+            >
+              {subtitle}
+            </p>
+          </div>
 
           <div data-hero="actions" className="mt-8 flex flex-wrap items-center gap-3">
             {primary && (
