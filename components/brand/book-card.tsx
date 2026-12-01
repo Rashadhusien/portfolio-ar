@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowUpLeft } from "lucide-react";
-import { isSafeImageSrc, isSafeLink } from "@/lib/validation/url";
+import { isSafeImageSrc, isSafeLink } from "@/lib/validation/url-checks";
 import { cn } from "@/lib/utils";
 import { BowMark } from "./wordmark";
 import { RatingBadge, GenreChip, type Genre } from "./review-bits";

@@ -27,7 +27,7 @@ const nextConfig = {
     ignoreBuildErrors: false,
   },
   images: {
-    // Keep in sync with IMAGE_HOSTS in lib/validation/url.ts
+    // Keep in sync with IMAGE_HOSTS in lib/validation/url-checks.ts
     remotePatterns: [
       {
         protocol: 'https',

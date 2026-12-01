@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Slot } from "radix-ui";
+import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------- Rating */
@@ -107,7 +107,9 @@ export function BrandButton({
   className,
   ...props
 }: BrandButtonProps) {
-  const Comp = asChild ? Slot.Root : "button";
+  // The standalone package, not the "radix-ui" bundle: importing from that
+  // pulled every Radix component into the public homepage (~170 kB).
+  const Comp = asChild ? Slot : "button";
   return (
     <Comp
       className={cn(

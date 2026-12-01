@@ -99,7 +99,7 @@ export function stickIn(scope: Scope, selector: string, { stagger = 0.08 } = {})
   mm.add(MOTION_OK, () => {
     const items = within(scope, selector);
     if (!items.length) return;
-    gsap.set(items, { opacity: 0, scale: 1.1 });
+    gsap.set(items, { opacity: 0, scale: 1.06 });
     ScrollTrigger.batch(items, {
       start: REVEAL_START,
       once: true,
