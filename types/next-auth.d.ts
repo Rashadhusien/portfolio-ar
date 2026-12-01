@@ -18,5 +18,7 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     role: string;
+    /** When the admin signed in (ms since epoch); see jwt callback in auth.ts. */
+    authTime?: number;
   }
 }

@@ -13,6 +13,10 @@ export default async function SettingsPage() {
         ogLocale: settings.ogLocale,
         faviconUrl: settings.faviconUrl ?? undefined,
         logoUrl: settings.logoUrl ?? undefined,
+        servicesTitle: settings.servicesTitle,
+        portfolioTitle: settings.portfolioTitle,
+        pricingTitle: settings.pricingTitle,
+        pricingNote: settings.pricingNote,
       }
     : {};
 

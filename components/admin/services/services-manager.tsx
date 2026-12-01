@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,7 +36,8 @@ export function ServicesManager({
 }: {
   initialServices: any[];
 }) {
-  const [services, setServices] = useState(initialServices);
+  const services = initialServices;
+  const router = useRouter();
   const [editing, setEditing] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
   const [icon, setIcon] = useState("book");
@@ -48,7 +50,10 @@ export function ServicesManager({
     fd.set("isVisible", String(isVisible));
     await runAction(
       () => (editing ? updateService(editing.id, fd) : createService(fd)),
-      () => window.location.reload(),
+      () => {
+        setOpen(false);
+        router.refresh();
+      },
     );
   }
 
@@ -176,7 +181,7 @@ export function ServicesManager({
                   onConfirm={() =>
                     runAction(
                       () => deleteService(s.id),
-                      () => setServices(services.filter((x: any) => x.id !== s.id)),
+                      () => router.refresh(),
                     )
                   }
                 />

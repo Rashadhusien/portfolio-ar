@@ -21,6 +21,13 @@ export const siteSettings = pgTable("site_settings", {
   ogLocale: text("og_locale").notNull().default("ar_EG"),
   faviconUrl: text("favicon_url"),
   logoUrl: text("logo_url"),
+  // Public section headings and the note under the pricing table.
+  servicesTitle: text("services_title").notNull().default("الخدمات"),
+  portfolioTitle: text("portfolio_title").notNull().default("أعمالي السابقة"),
+  pricingTitle: text("pricing_title").notNull().default("الأسعار"),
+  pricingNote: text("pricing_note")
+    .notNull()
+    .default("الأسعار قابلة للتفاوض حسب طبيعة التعاون والمتطلبات الخاصة"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
