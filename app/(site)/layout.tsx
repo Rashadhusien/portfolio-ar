@@ -7,5 +7,5 @@ import { cn } from "@/lib/utils";
  * touching the admin panel.
  */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
-  return <div className={cn("brand", brandFontVariables)}>{children}</div>;
+  return <div className={cn("brand min-h-screen", brandFontVariables)}>{children}</div>;
 }

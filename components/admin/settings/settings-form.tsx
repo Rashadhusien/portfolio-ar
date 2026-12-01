@@ -26,6 +26,7 @@ interface SettingsFormProps {
     servicesTitle?: string;
     portfolioTitle?: string;
     pricingTitle?: string;
+    booksTitle?: string;
     pricingNote?: string;
   };
 }
@@ -138,6 +139,17 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                 id="portfolioTitle"
                 name="portfolioTitle"
                 defaultValue={initialData.portfolioTitle ?? "أعمالي السابقة"}
+                required
+                maxLength={80}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="booksTitle">عنوان قسم الكتب</Label>
+              <Input
+                id="booksTitle"
+                name="booksTitle"
+                defaultValue={initialData.booksTitle ?? "قرأت مؤخرًا"}
                 required
                 maxLength={80}
               />

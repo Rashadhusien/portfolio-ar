@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
+import { BOOK_GENRE_LABELS, BOOK_GENRES, type BookGenre } from "@/lib/books";
 
 /* ---------------------------------------------------------------- Rating */
 
@@ -53,15 +54,15 @@ export function RatingBadge({ value, compact = false, className }: RatingBadgePr
 
 /** One fixed colour per genre so the audience learns it (from her Fable top genres). */
 export const GENRES = {
-  fantasy: { label: "فانتازيا", className: "bg-clover-deep border-clover-deep text-chalk" },
-  literary: { label: "أدب واقعي", className: "bg-blush border-blush text-ink" },
-  thriller: { label: "إثارة", className: "bg-coral-deep border-coral-deep text-chalk" },
-  mystery: { label: "غموض", className: "bg-ink border-ink text-paper" },
-  graphic: { label: "روايات مصوّرة", className: "bg-mustard border-mustard text-ink" },
-} as const;
+  fantasy: { label: BOOK_GENRE_LABELS.fantasy, className: "bg-clover-deep border-clover-deep text-chalk" },
+  literary: { label: BOOK_GENRE_LABELS.literary, className: "bg-blush border-blush text-ink" },
+  thriller: { label: BOOK_GENRE_LABELS.thriller, className: "bg-coral-deep border-coral-deep text-chalk" },
+  mystery: { label: BOOK_GENRE_LABELS.mystery, className: "bg-ink border-ink text-paper" },
+  graphic: { label: BOOK_GENRE_LABELS.graphic, className: "bg-mustard border-mustard text-ink" },
+} as const satisfies Record<BookGenre, { label: string; className: string }>;
 
-export type Genre = keyof typeof GENRES;
-export const GENRE_KEYS = Object.keys(GENRES) as Genre[];
+export type Genre = BookGenre;
+export const GENRE_KEYS = BOOK_GENRES;
 
 export function GenreChip({ genre, className }: { genre: Genre; className?: string }) {
   const g = GENRES[genre];

@@ -94,7 +94,7 @@ export function BookCard({
           {pages ? ` · ${pages.toLocaleString("ar-EG")} صفحة` : null}
         </p>
         <RatingBadge value={rating} className="mt-3" />
-        <p className="mt-3 line-clamp-2 text-[0.9375rem] leading-6 text-ink">{verdict}</p>
+        <p className="mt-3 text-[0.9375rem] leading-6 text-ink">{verdict}</p>
         {genres.length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-2" aria-label="التصنيف">
             {genres.map((g) => (

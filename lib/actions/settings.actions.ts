@@ -18,6 +18,7 @@ const siteSettingsSchema = z.object({
   servicesTitle: z.string().trim().min(1, "عنوان قسم الخدمات مطلوب").max(80),
   portfolioTitle: z.string().trim().min(1, "عنوان قسم الأعمال مطلوب").max(80),
   pricingTitle: z.string().trim().min(1, "عنوان قسم الأسعار مطلوب").max(80),
+  booksTitle: z.string().trim().min(1, "عنوان قسم الكتب مطلوب").max(80),
   // Empty hides the note.
   pricingNote: z.string().trim().max(500, "الملاحظة طويلة جدًا"),
 });
@@ -49,6 +50,7 @@ export async function updateSiteSettings(formData: FormData) {
       servicesTitle: formData.get("servicesTitle"),
       portfolioTitle: formData.get("portfolioTitle"),
       pricingTitle: formData.get("pricingTitle"),
+      booksTitle: formData.get("booksTitle"),
       pricingNote: formData.get("pricingNote") ?? "",
     });
 
