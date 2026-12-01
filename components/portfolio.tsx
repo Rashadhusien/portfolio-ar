@@ -5,6 +5,7 @@ import { useGSAP } from "@gsap/react";
 import { ArrowUpLeft, Pause, Play } from "lucide-react";
 import { revealFrames } from "@/lib/gsap";
 import { portfolio as fallbackPortfolio, TIKTOK } from "@/lib/data";
+import { optimizedVideoUrl, videoPosterUrl } from "@/lib/cloudinary-url";
 
 type Work = { id: string; title: string; video: { url: string; alt: string }; link: string };
 
@@ -21,6 +22,8 @@ function videoType(url: string) {
  * control. With reduced motion it never autoplays.
  */
 function WorkVideo({ work }: { work: Work }) {
+  const poster = videoPosterUrl(work.video.url);
+  const src = optimizedVideoUrl(work.video.url);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
@@ -66,14 +69,16 @@ function WorkVideo({ work }: { work: Work }) {
         muted
         loop
         playsInline
-        preload="metadata"
+        // With a real poster nothing needs downloading until playback starts.
+        preload={poster ? "none" : "metadata"}
+        poster={poster ?? undefined}
         aria-label={work.video.alt || work.title}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         className="h-full w-full object-cover"
       >
-        {/* #t=0.1 makes browsers paint the first frame as a poster without autoplaying */}
-        <source src={`${work.video.url}#t=0.1`} type={videoType(work.video.url)} />
+        {/* Without a poster, #t=0.1 makes browsers paint the first frame instead */}
+        <source src={poster ? src : `${src}#t=0.1`} type={videoType(work.video.url)} />
       </video>
       <button
         type="button"
@@ -87,9 +92,14 @@ function WorkVideo({ work }: { work: Work }) {
   );
 }
 
-export function Portfolio({ data }: { data?: { title: string; items: Work[] } }) {
+export function Portfolio({
+  data,
+}: {
+  data?: { title: string; items: Work[]; moreUrl?: string };
+}) {
   const container = useRef<HTMLElement>(null);
   const { title, items } = data ?? fallbackPortfolio;
+  const moreUrl = data ? data.moreUrl : TIKTOK;
 
   useGSAP(() => {
     revealFrames(container, "[data-frame]");
@@ -100,15 +110,17 @@ export function Portfolio({ data }: { data?: { title: string; items: Work[] } })
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 className="type-h2">{title}</h2>
-          <a
-            href={TIKTOK}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 text-night-muted underline decoration-1 underline-offset-[0.3em] transition-colors duration-200 hover:text-night-ink"
-          >
-            كل المراجعات على تيك توك
-            <ArrowUpLeft aria-hidden="true" className="h-4 w-4" />
-          </a>
+          {moreUrl && (
+            <a
+              href={moreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 text-night-muted underline decoration-1 underline-offset-[0.3em] transition-colors duration-200 hover:text-night-ink"
+            >
+              كل المراجعات على تيك توك
+              <ArrowUpLeft aria-hidden="true" className="h-4 w-4" />
+            </a>
+          )}
         </div>
 
         <ul className="-mx-4 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-8 sm:overflow-visible sm:px-0">

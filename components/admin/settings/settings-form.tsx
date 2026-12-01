@@ -23,6 +23,10 @@ interface SettingsFormProps {
     ogLocale?: string;
     faviconUrl?: string;
     logoUrl?: string;
+    servicesTitle?: string;
+    portfolioTitle?: string;
+    pricingTitle?: string;
+    pricingNote?: string;
   };
 }
 
@@ -113,6 +117,57 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
               defaultValue={initialData.logoUrl}
             />
           </div>
+
+          <fieldset className="space-y-6 border-t pt-6">
+            <legend className="text-base font-semibold">نصوص الأقسام</legend>
+
+            <div className="space-y-2">
+              <Label htmlFor="servicesTitle">عنوان قسم الخدمات</Label>
+              <Input
+                id="servicesTitle"
+                name="servicesTitle"
+                defaultValue={initialData.servicesTitle ?? "الخدمات"}
+                required
+                maxLength={80}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="portfolioTitle">عنوان قسم الأعمال</Label>
+              <Input
+                id="portfolioTitle"
+                name="portfolioTitle"
+                defaultValue={initialData.portfolioTitle ?? "أعمالي السابقة"}
+                required
+                maxLength={80}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="pricingTitle">عنوان قسم الأسعار</Label>
+              <Input
+                id="pricingTitle"
+                name="pricingTitle"
+                defaultValue={initialData.pricingTitle ?? "الأسعار"}
+                required
+                maxLength={80}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="pricingNote">ملاحظة أسفل الأسعار (اتركها فارغة لإخفائها)</Label>
+              <Textarea
+                id="pricingNote"
+                name="pricingNote"
+                defaultValue={
+                  initialData.pricingNote ??
+                  "الأسعار قابلة للتفاوض حسب طبيعة التعاون والمتطلبات الخاصة"
+                }
+                rows={2}
+                maxLength={500}
+              />
+            </div>
+          </fieldset>
 
           <Button type="submit" disabled={loading}>
             {loading ? "جاري الحفظ..." : "حفظ التغييرات"}

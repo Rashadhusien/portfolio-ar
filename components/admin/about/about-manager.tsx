@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,14 +46,15 @@ export function AboutManager({ initialContent, initialFeatures, initialStats }: 
 }
 
 function FeaturesManager({ features }: { features: any[] }) {
-  const [items, setItems] = useState(features);
+  const items = features;
+  const router = useRouter();
   const [editing, setEditing] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    await runAction(() => (editing ? updateAboutFeature(editing.id, fd) : createAboutFeature(fd)), () => window.location.reload());
+    await runAction(() => (editing ? updateAboutFeature(editing.id, fd) : createAboutFeature(fd)), () => { setOpen(false); router.refresh(); });
   }
 
   return (
@@ -75,7 +77,7 @@ function FeaturesManager({ features }: { features: any[] }) {
             <span>{f.feature} <span className="text-xs text-muted-foreground">#{f.displayOrder}</span></span>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={()=>{setEditing(f); setOpen(true);}}><Edit className="h-4 w-4"/></Button>
-              <ConfirmDialog trigger={<Button variant="destructive" size="sm"><Trash2 className="h-4 w-4"/></Button>} title="حذف الميزة" description="هل أنت متأكد؟" onConfirm={()=>runAction(()=>deleteAboutFeature(f.id), ()=>setItems(items.filter((x:any)=>x.id!==f.id)))} />
+              <ConfirmDialog trigger={<Button variant="destructive" size="sm"><Trash2 className="h-4 w-4"/></Button>} title="حذف الميزة" description="هل أنت متأكد؟" onConfirm={()=>runAction(()=>deleteAboutFeature(f.id), () => router.refresh())} />
             </div>
           </div>
         ))}
@@ -86,7 +88,8 @@ function FeaturesManager({ features }: { features: any[] }) {
 }
 
 function StatsManager({ stats }: { stats: any[] }) {
-  const [items, setItems] = useState(stats);
+  const items = stats;
+  const router = useRouter();
   const [editing, setEditing] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
@@ -95,7 +98,7 @@ function StatsManager({ stats }: { stats: any[] }) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     fd.set("isVisible", String(isVisible));
-    await runAction(() => (editing ? updateAboutStat(editing.id, fd) : createAboutStat(fd)), () => window.location.reload());
+    await runAction(() => (editing ? updateAboutStat(editing.id, fd) : createAboutStat(fd)), () => { setOpen(false); router.refresh(); });
   }
 
   return (
@@ -120,7 +123,7 @@ function StatsManager({ stats }: { stats: any[] }) {
             <span>{s.title} - <b className="text-primary">{s.followers}</b> {s.isVisible ? "👁️" : "🚫"}</span>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={()=>{setEditing(s); setIsVisible(s.isVisible); setOpen(true);}}><Edit className="h-4 w-4"/></Button>
-              <ConfirmDialog trigger={<Button variant="destructive" size="sm"><Trash2 className="h-4 w-4"/></Button>} title="حذف الإحصائية" description="هل أنت متأكد؟" onConfirm={()=>runAction(()=>deleteAboutStat(s.id), ()=>setItems(items.filter((x:any)=>x.id!==s.id)))} />
+              <ConfirmDialog trigger={<Button variant="destructive" size="sm"><Trash2 className="h-4 w-4"/></Button>} title="حذف الإحصائية" description="هل أنت متأكد؟" onConfirm={()=>runAction(()=>deleteAboutStat(s.id), () => router.refresh())} />
             </div>
           </div>
         ))}

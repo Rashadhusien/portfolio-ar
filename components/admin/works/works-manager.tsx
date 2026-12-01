@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,7 +15,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Switch } from "@/components/ui/switch";
 
 export function WorksManager({ initialWorks }: { initialWorks: any[] }) {
-  const [works, setWorks] = useState(initialWorks);
+  const works = initialWorks;
+  const router = useRouter();
   const [editing, setEditing] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
@@ -25,7 +27,7 @@ export function WorksManager({ initialWorks }: { initialWorks: any[] }) {
     const fd = new FormData(e.currentTarget);
     fd.set("videoUrl", videoUrl);
     fd.set("isVisible", String(isVisible));
-    await runAction(() => (editing ? updateWork(editing.id, fd) : createWork(fd)), () => window.location.reload());
+    await runAction(() => (editing ? updateWork(editing.id, fd) : createWork(fd)), () => { setOpen(false); router.refresh(); });
   }
 
   return (
@@ -61,7 +63,7 @@ export function WorksManager({ initialWorks }: { initialWorks: any[] }) {
               <p className="text-xs text-muted-foreground">{w.platform} • #{w.displayOrder}</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={()=>{setEditing(w); setVideoUrl(w.videoUrl); setIsVisible(w.isVisible); setOpen(true);}}><Edit className="h-4 w-4"/></Button>
-                <ConfirmDialog trigger={<Button variant="destructive" size="sm"><Trash2 className="h-4 w-4"/></Button>} title="حذف العمل" description={`حذف ${w.title}؟`} onConfirm={()=>runAction(()=>deleteWork(w.id), ()=>setWorks(works.filter((x:any)=>x.id!==w.id)))} />
+                <ConfirmDialog trigger={<Button variant="destructive" size="sm"><Trash2 className="h-4 w-4"/></Button>} title="حذف العمل" description={`حذف ${w.title}؟`} onConfirm={()=>runAction(()=>deleteWork(w.id), () => router.refresh())} />
               </div>
             </div>
           </div>

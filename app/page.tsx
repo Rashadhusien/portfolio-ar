@@ -79,6 +79,13 @@ export default async function Page() {
   const safeWorks = works.filter(
     (w) => isSafeMediaSrc(w.videoUrl) && isSafeLink(w.externalSourceUrl),
   );
+  const hostOf = (url: string) => {
+    try {
+      return new URL(url).hostname;
+    } catch {
+      return "";
+    }
+  };
   const safeHref = (href: string) => (isSafeLink(href) ? href : "#");
 
   // Map DB -> UI shapes with fallback to hardcoded if DB empty (allows build even without DB connection)
@@ -126,7 +133,7 @@ export default async function Page() {
 
   const servicesProps = services?.length
     ? {
-        title: "الخدمات",
+        title: siteSettings.servicesTitle,
         items: services.map((s: any) => ({
           id: s.id,
           name: s.name,
@@ -138,7 +145,9 @@ export default async function Page() {
 
   const portfolioProps = safeWorks.length
     ? {
-        title: "أعمالي السابقة",
+        title: siteSettings.portfolioTitle,
+        // "All reviews" points at the TikTok profile from the social links.
+        moreUrl: safeSocial.find((s) => /(^|\.)tiktok\.com$/i.test(hostOf(s.url)))?.url,
         items: safeWorks.map((w: any) => ({
           id: w.id,
           title: w.title,
@@ -150,8 +159,8 @@ export default async function Page() {
 
   const pricingProps = pricing?.length
     ? {
-        title: "الأسعار",
-        note: "الأسعار قابلة للتفاوض حسب طبيعة التعاون والمتطلبات الخاصة",
+        title: siteSettings.pricingTitle,
+        note: siteSettings.pricingNote || undefined,
         packages: pricing.map((p: any) => ({
           id: p.id,
           name: p.name,

@@ -13,6 +13,10 @@ const fallbackSiteSettings = {
   ogLocale: "ar_EG",
   faviconUrl: null as string | null,
   logoUrl: null as string | null,
+  servicesTitle: "الخدمات",
+  portfolioTitle: "أعمالي السابقة",
+  pricingTitle: "الأسعار",
+  pricingNote: "الأسعار قابلة للتفاوض حسب طبيعة التعاون والمتطلبات الخاصة",
 };
 
 const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
