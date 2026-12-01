@@ -1,24 +1,15 @@
 import React from "react";
 import type { Metadata, Viewport } from "next";
-import { Amiri, Noto_Sans_Arabic } from "next/font/google";
+import { Noto_Sans_Arabic } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "sonner";
 
 import "./globals.css";
-import { cn } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/site-url";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-// Display: Amiri, a classical Naskh designed for typesetting Arabic books —
-// the face of the printed page this site is about.
-const displayFont = Amiri({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-// Text and UI: a quiet, highly legible Arabic sans.
+// Admin panel text. The public site sets its own brand fonts in
+// app/(site)/layout.tsx.
 const sansFont = Noto_Sans_Arabic({
   subsets: ["arabic"],
   variable: "--font-sans",
@@ -26,7 +17,7 @@ const sansFont = Noto_Sans_Arabic({
 });
 
 // Defaults for every route; the homepage overrides them from the
-// site settings stored in the database (see generateMetadata in app/page.tsx).
+// site settings stored in the database (see generateMetadata in app/(site)/page.tsx).
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
   title: {
@@ -43,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f5f2",
+  themeColor: "#fbf4e8" // brand paper,
 };
 
 export default function RootLayout({
@@ -55,7 +46,7 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={cn(displayFont.variable, sansFont.variable)}
+      className={sansFont.variable}
       suppressHydrationWarning
     >
       <head>
