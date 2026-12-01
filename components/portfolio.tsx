@@ -107,7 +107,7 @@ export function Portfolio({
   }, { scope: container });
 
   return (
-    <section id="portfolio" ref={container} className="overflow-hidden bg-coral pt-[clamp(4.5rem,3rem+5vw,7.5rem)]">
+    <section id="portfolio" ref={container} className="relative overflow-hidden bg-coral pt-[clamp(4.5rem,3rem+5vw,7.5rem)]">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <StickerTitle>{title}</StickerTitle>
@@ -130,7 +130,11 @@ export function Portfolio({
               key={item.id}
               data-stick
               // Tilt only in the grid: inside the phone scroller it clipped corners.
-              className={i % 2 ? "w-[78%] shrink-0 snap-start sm:w-auto sm:[rotate:1deg]" : "w-[78%] shrink-0 snap-start sm:w-auto sm:[rotate:-1deg]"}
+              // `relative` makes the card the containing block for absolutely
+              // positioned bits (the link's sr-only text). Without it they were
+              // placed against the page, escaped the scroller's clipping, and
+              // made the whole page scroll sideways on phones.
+              className={i % 2 ? "relative w-[78%] shrink-0 snap-start sm:w-auto sm:[rotate:1deg]" : "relative w-[78%] shrink-0 snap-start sm:w-auto sm:[rotate:-1deg]"}
             >
               <WorkReel work={item} />
               <div className="mt-4 rounded-card bg-paper-raised px-4 py-3 shadow-sticker">
