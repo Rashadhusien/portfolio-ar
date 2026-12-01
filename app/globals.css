@@ -318,6 +318,9 @@
   font-family: var(--font-brand-body), system-ui, sans-serif;
   /* Lalezar ships one weight: never fake a bold */
   font-synthesis: none;
+  /* Tilted stickers must never cause sideways scrolling. `clip` (unlike
+     `hidden`) does not create a scroll container, so sticky stays sticky. */
+  overflow-x: clip;
 }
 
 /* Paint the page behind the brand wrapper (overscroll, short pages). */
@@ -375,7 +378,9 @@ body:has(> * > .brand) {
     line-height: 1.3;
     border-radius: 4px;
     box-shadow: var(--shadow-brand-sticker);
-    transform: rotate(var(--tape-tilt, -2deg));
+    /* `rotate` (not `transform`) so entrance animations can scale it
+       without losing the tilt. */
+    rotate: var(--tape-tilt, -2deg);
     clip-path: polygon(0 6%, 3% 0, 6% 8%, 9% 0, 12% 6%, 100% 0, 98% 12%, 100% 25%, 97% 40%, 100% 55%, 98% 70%, 100% 85%, 97% 100%, 0 100%, 2% 85%, 0 70%, 3% 55%, 0 40%, 2% 25%);
   }
   .bwa-tape::before,

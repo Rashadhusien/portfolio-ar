@@ -4,8 +4,11 @@ import { Doodle, type DoodleName } from "./doodle";
 import { LabelBox } from "./titles";
 
 export type VideoCoverProps = {
-  /** Cover title, top third. Keep it to two lines. */
-  title: string;
+  /**
+   * Cover title, top third, two lines at most. Leave it out over footage
+   * that already has its title burned in (her reels do).
+   */
+  title?: string;
   /** en: an English series name (WRAP UP, TBR) in Rubik Dirt. */
   titleLang?: "ar" | "en";
   /** Optional book name in a mustard label box. */
@@ -71,20 +74,22 @@ export function VideoCover({
       {/* Over real footage only: a soft shade under the title so chalk text
           reads on any frame. The drawn coral set needs none (the brand avoids
           gradients as decoration; this one is purely for legibility). */}
-      {children && (
+      {children && title && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-ink/45 to-transparent" />
       )}
 
-      <p
-        lang={en ? "en" : undefined}
-        dir={en ? "ltr" : undefined}
-        className={cn(
-          "absolute inset-x-3 top-[8%] line-clamp-2 text-balance text-center text-chalk text-shadow-title",
-          en ? "font-grunge text-[1.75rem] uppercase leading-none sm:text-[2rem]" : "font-display text-[1.75rem] leading-[1.15] sm:text-[2rem]",
-        )}
-      >
-        {title}
-      </p>
+      {title && (
+        <p
+          lang={en ? "en" : undefined}
+          dir={en ? "ltr" : undefined}
+          className={cn(
+            "absolute inset-x-3 top-[8%] line-clamp-2 text-balance text-center text-chalk text-shadow-title",
+            en ? "font-grunge text-[1.75rem] uppercase leading-none sm:text-[2rem]" : "font-display text-[1.75rem] leading-[1.15] sm:text-[2rem]",
+          )}
+        >
+          {title}
+        </p>
+      )}
 
       {label && <LabelBox className="absolute end-3 top-[32%] max-w-[80%] truncate text-lg">{label}</LabelBox>}
 

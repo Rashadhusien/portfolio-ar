@@ -29,37 +29,91 @@ function within(scope: Scope, selector: string) {
     : [];
 }
 
-/** Signature hero intro. Targets elements marked with data-hero="…". */
+/**
+ * Signature hero intro (the one orchestrated moment on the page):
+ * headline rises, the photo is "stuck" onto the wall, then the doodles are
+ * drawn and the rest fades in. Targets elements marked with data-hero="…".
+ * No clipping masks: Lalezar's tall Arabic glyphs must never be cut.
+ */
 export function heroIntro(scope: Scope) {
   const mm = gsap.matchMedia();
   mm.add(MOTION_OK, () => {
     const q = (name: string) => within(scope, `[data-hero="${name}"]`);
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
 
-    tl.fromTo(
-      q("image"),
-      { opacity: 1, clipPath: "inset(100% 0% 0% 0%)" },
-      { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, clearProps: "clipPath" },
-      0,
-    )
+    tl.fromTo(q("headline"), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.9 }, 0)
       .fromTo(
-        within(scope, '[data-hero="image"] img'),
-        { scale: 1.08 },
-        { scale: 1, duration: 1.4 },
-        0,
-      )
-      .fromTo(
-        q("headline"),
-        { opacity: 1, y: 28, clipPath: "inset(0% 0% 100% 0%)" },
-        { y: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, clearProps: "clipPath" },
-        0.15,
+        q("image"),
+        { opacity: 0, scale: 1.12 },
+        { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.6)", clearProps: "scale" },
+        0.2,
       )
       .fromTo(
         [...q("sub"), ...q("actions"), ...q("social")],
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.8, stagger: 0.09, ease: "power4.out" },
-        0.45,
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power4.out" },
+        0.4,
       );
+
+    const paths = within(scope, '[data-hero="doodles"] path');
+    if (paths.length) {
+      tl.set(q("doodles"), { opacity: 1 }, 0);
+      drawPaths(tl, paths, 0.75);
+    }
+  });
+  return mm;
+}
+
+/** Animate SVG strokes from nothing to fully drawn. */
+function drawPaths(tl: gsap.core.Timeline, paths: HTMLElement[], at: number) {
+  paths.forEach((p) => {
+    const len = (p as unknown as SVGGeometryElement).getTotalLength?.() ?? 0;
+    if (!len) return;
+    gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+  });
+  tl.to(paths, { strokeDashoffset: 0, duration: 0.9, stagger: 0.12, ease: "power2.inOut", clearProps: "strokeDasharray,strokeDashoffset" }, at);
+}
+
+/** Doodles inside the scope draw themselves once, when they scroll into view. */
+export function drawDoodles(scope: Scope, selector = "svg[data-doodle]") {
+  const mm = gsap.matchMedia();
+  mm.add(MOTION_OK, () => {
+    within(scope, selector).forEach((svg) => {
+      const paths = Array.from(svg.querySelectorAll<HTMLElement>("path"));
+      if (!paths.length) return;
+      const tl = gsap.timeline({ paused: true });
+      drawPaths(tl, paths, 0);
+      ScrollTrigger.create({ trigger: svg, start: REVEAL_START, once: true, onEnter: () => tl.play() });
+    });
+  });
+  return mm;
+}
+
+/**
+ * Stickers, tape and cards land like something pressed onto the page:
+ * a quick scale-down with a little overshoot. Uses `scale` only, so CSS
+ * `rotate` tilts are kept.
+ */
+export function stickIn(scope: Scope, selector: string, { stagger = 0.08 } = {}) {
+  const mm = gsap.matchMedia();
+  mm.add(MOTION_OK, () => {
+    const items = within(scope, selector);
+    if (!items.length) return;
+    gsap.set(items, { opacity: 0, scale: 1.1 });
+    ScrollTrigger.batch(items, {
+      start: REVEAL_START,
+      once: true,
+      onEnter: (batch) =>
+        gsap.to(batch, {
+          opacity: 1,
+          scale: 1,
+          duration: 0.55,
+          stagger,
+          ease: "back.out(1.7)",
+          overwrite: true,
+          clearProps: "scale",
+        }),
+    });
   });
   return mm;
 }

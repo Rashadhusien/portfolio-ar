@@ -6,3 +6,4 @@ export { WashiTape, LabelBox, StickerTitle, HandNote, Stamp } from "./titles";
 export { RatingBadge, GenreChip, GENRES, GENRE_KEYS, BrandButton, type Genre } from "./review-bits";
 export { BookCard, type BookCardProps } from "./book-card";
 export { VideoCover, type VideoCoverProps } from "./video-cover";
+export { Shelf } from "./shelf";

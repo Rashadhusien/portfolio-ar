@@ -176,12 +176,13 @@ export default async function Page() {
               url: s.url,
               icon: s.iconUrl,
             })) ?? undefined,
+          packages: pricing.map((p) => p.name),
         }
       : undefined;
 
   return (
     <main className="min-h-screen">
-      <Header brandName={siteSettings?.brandName} />
+      <Header />
       <Hero data={heroProps} />
       <About data={aboutProps} />
       <Services data={servicesProps} />
@@ -189,7 +190,6 @@ export default async function Page() {
       <Pricing data={pricingProps} />
       <Contact data={contactProps} />
       <Footer
-        brandName={siteSettings?.brandName}
         description={siteSettings?.metaDescription}
         contact={contact ?? undefined}
         socialLinks={safeSocial.length ? safeSocial : undefined}
