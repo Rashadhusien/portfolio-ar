@@ -1,20 +1,13 @@
 import React from "react";
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Arabic } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "sonner";
 
 import "./globals.css";
 import { getSiteUrl } from "@/lib/site-url";
 import { TooltipProvider } from "@/components/ui/tooltip";
-
-// Admin panel text. The public site sets its own brand fonts in
-// app/(site)/layout.tsx.
-const sansFont = Noto_Sans_Arabic({
-  subsets: ["arabic"],
-  variable: "--font-sans",
-  display: "swap",
-});
+import { brandFontVariables } from "@/lib/fonts";
+import { cn } from "@/lib/utils";
 
 // Defaults for every route; the homepage overrides them from the
 // site settings stored in the database (see generateMetadata in app/(site)/page.tsx).
@@ -46,7 +39,7 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={sansFont.variable}
+      className={brandFontVariables}
       suppressHydrationWarning
     >
       <head>
@@ -58,7 +51,9 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>
+      {/* The whole app (site, admin, login) wears the brand. It sits on <body>
+          so portalled UI (dialogs, menus, toasts) inherits it too. */}
+      <body className={cn("brand min-h-screen")}>
         <SessionProvider>
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster position="top-center" richColors dir="rtl" />
