@@ -318,7 +318,11 @@
   /* Lalezar ships one weight: never fake a bold */
   font-synthesis: none;
   /* Tilted stickers must never cause sideways scrolling. `clip` (unlike
-     `hidden`) does not create a scroll container, so sticky stays sticky. */
+     `hidden`) does not create a scroll container, so sticky stays sticky.
+     `position: relative` makes this the containing block for any absolutely
+     positioned element without a closer positioned ancestor (e.g. sr-only
+     text); otherwise those are placed against the page and escape the clip. */
+  position: relative;
   overflow-x: clip;
 }
 
