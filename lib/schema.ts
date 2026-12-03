@@ -34,6 +34,9 @@ export const siteSettings = pgTable("site_settings", {
   booksTitle: text("books_title").notNull().default("قرأت مؤخرًا"),
   /** none | auto | christmas | ramadan (lib/seasons.ts). */
   seasonTheme: text("season_theme").notNull().default("none"),
+  /** Christmas window for "auto", as MM-DD (wraps over New Year). */
+  christmasFrom: text("christmas_from").notNull().default("12-15"),
+  christmasTo: text("christmas_to").notNull().default("01-06"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

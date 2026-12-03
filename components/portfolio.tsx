@@ -7,6 +7,8 @@ import { stickIn } from "@/lib/gsap";
 import { portfolio as fallbackPortfolio, TIKTOK } from "@/lib/data";
 import { optimizedVideoUrl, videoPosterUrl } from "@/lib/cloudinary-url";
 import { BrandButton, Shelf, StickerTitle, VideoCover } from "@/components/brand";
+import { SeasonSticker } from "@/components/brand";
+import type { Season } from "@/lib/seasons";
 
 type Work = { id: string; title: string; video: { url: string; alt: string }; link: string };
 
@@ -95,8 +97,10 @@ function WorkReel({ work }: { work: Work }) {
 /** "The shelf" again: reels on the coral wall, ending on the walnut shelf. */
 export function Portfolio({
   data,
+  season = null,
 }: {
   data?: { title: string; items: Work[]; moreUrl?: string };
+  season?: Season | null;
 }) {
   const container = useRef<HTMLElement>(null);
   const { title, items } = data ?? fallbackPortfolio;
@@ -110,7 +114,10 @@ export function Portfolio({
     <section id="portfolio" ref={container} className="relative overflow-hidden bg-coral pt-[clamp(4.5rem,3rem+5vw,7.5rem)]">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <StickerTitle>{title}</StickerTitle>
+          <span className="inline-flex items-center gap-3">
+            <StickerTitle>{title}</StickerTitle>
+            {season && <SeasonSticker season={season} className="h-12 w-12" />}
+          </span>
           {moreUrl && (
             <BrandButton asChild variant="on-coral">
               <a href={moreUrl} target="_blank" rel="noopener noreferrer">
@@ -157,7 +164,7 @@ export function Portfolio({
         </ul>
       </div>
 
-      <Shelf books={30} className="h-14 sm:h-16" />
+      <Shelf books={30} className="h-14 sm:h-16" season={season} />
     </section>
   );
 }

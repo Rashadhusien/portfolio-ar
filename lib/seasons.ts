@@ -14,7 +14,7 @@ export const SEASON_SETTING_LABELS: Record<SeasonSetting, { label: string; hint:
   none: { label: "الأساسي", hint: "الهوية العادية من غير زينة موسمية." },
   auto: {
     label: "تلقائي حسب التاريخ",
-    hint: "كريسماس من ١٥ ديسمبر لـ ٦ يناير، ورمضان طول الشهر الهجري. غير كده الأساسي.",
+    hint: "كريسماس في الفترة اللي تحددها تحت (افتراضي ١٥ ديسمبر لـ ٦ يناير)، ورمضان طول الشهر الهجري. غير كده الأساسي.",
   },
   christmas: { label: "كريسماس", hint: "شريط تهنئة أخضر، وزينة شجرة متعلقة وندف تلج في أول الصفحة." },
   ramadan: { label: "رمضان", hint: "شريط تهنئة غامق، وفوانيس وهلال متعلقين في أول الصفحة." },
@@ -69,24 +69,39 @@ function isRamadan(date: Date) {
   }
 }
 
-/** Christmas season: 15 December to 6 January (Cairo time). */
-function isChristmas(date: Date) {
+/** "MM-DD" (e.g. "12-15"). */
+export const MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+export type SeasonWindows = { christmasFrom?: string | null; christmasTo?: string | null };
+export const DEFAULT_CHRISTMAS = { from: "12-15", to: "01-06" } as const;
+
+function monthDay(date: Date) {
   const parts = new Intl.DateTimeFormat("en-US", {
-    month: "numeric",
-    day: "numeric",
+    month: "2-digit",
+    day: "2-digit",
     timeZone: "Africa/Cairo",
   }).formatToParts(date);
-  const month = Number(parts.find((p) => p.type === "month")?.value);
-  const day = Number(parts.find((p) => p.type === "day")?.value);
-  return (month === 12 && day >= 15) || (month === 1 && day <= 6);
+  return `${parts.find((p) => p.type === "month")?.value}-${parts.find((p) => p.type === "day")?.value}`;
+}
+
+/** Christmas window in Cairo time; "from" after "to" wraps over New Year. */
+function isChristmas(date: Date, windows: SeasonWindows = {}) {
+  const from = windows.christmasFrom && MONTH_DAY.test(windows.christmasFrom) ? windows.christmasFrom : DEFAULT_CHRISTMAS.from;
+  const to = windows.christmasTo && MONTH_DAY.test(windows.christmasTo) ? windows.christmasTo : DEFAULT_CHRISTMAS.to;
+  const today = monthDay(date);
+  return from <= to ? today >= from && today <= to : today >= from || today <= to;
 }
 
 /** The season to show for a setting at a given time (null = base theme). */
-export function resolveSeason(setting: string | null | undefined, now = new Date()): Season | null {
+export function resolveSeason(
+  setting: string | null | undefined,
+  now = new Date(),
+  windows: SeasonWindows = {},
+): Season | null {
   if (setting === "christmas" || setting === "ramadan") return setting;
   if (setting === "auto") {
     if (isRamadan(now)) return "ramadan";
-    if (isChristmas(now)) return "christmas";
+    if (isChristmas(now, windows)) return "christmas";
   }
   return null;
 }

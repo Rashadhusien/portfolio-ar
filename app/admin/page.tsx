@@ -32,10 +32,10 @@ export default async function AdminPage() {
 
   const [{ svc, works, bookRows, plans }, settings] = await Promise.all([
     counts(),
-    db.query.siteSettings.findFirst({ columns: { seasonTheme: true } }),
+    db.query.siteSettings.findFirst({ columns: { seasonTheme: true, christmasFrom: true, christmasTo: true } }),
   ]);
   const seasonSetting = (settings?.seasonTheme ?? "none") as SeasonSetting;
-  const season = resolveSeason(seasonSetting);
+  const season = resolveSeason(seasonSetting, new Date(), settings ?? {});
   const firstName = session.user.name?.split(" ")[0];
 
   const stats = [

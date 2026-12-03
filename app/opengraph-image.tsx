@@ -1,14 +1,16 @@
 import { ImageResponse } from "next/og";
-import { BOW_MARK_CHALK, BRAND, loadLalezar } from "@/lib/brand-og";
+import { BOW_MARK_CHALK, BRAND, getOgSeason, loadLalezar, SEASON_OG_ART } from "@/lib/brand-og";
 
 export const alt = "Books with Arwa";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+// Re-generated hourly so the seasonal art follows the admin setting.
+export const revalidate = 3600;
 
 // Link preview: the coral wall with the walnut shelf from her videos, and
 // the wordmark in chalk with the coral-deep title shadow.
 export default async function OpenGraphImage() {
-  const lalezar = await loadLalezar();
+  const [lalezar, season] = await Promise.all([loadLalezar(), getOgSeason()]);
   const spines = [72, 90, 64, 96, 76, 86, 68, 92, 74, 82, 62, 94, 70, 88, 78, 66, 92, 70, 84, 60, 90, 74];
 
   return new ImageResponse(
@@ -21,8 +23,18 @@ export default async function OpenGraphImage() {
           flexDirection: "column",
           background: BRAND.coral,
           fontFamily: "Lalezar",
+          position: "relative",
         }}
       >
+        {/* Seasonal art: the tree stands on the shelf, the crescent hangs top corner. */}
+        {season === "christmas" && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={SEASON_OG_ART.christmas} width={176} height={220} alt="" style={{ position: "absolute", left: 70, bottom: 150 }} />
+        )}
+        {season === "ramadan" && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={SEASON_OG_ART.ramadan} width={210} height={180} alt="" style={{ position: "absolute", right: 70, top: 40 }} />
+        )}
         <div
           style={{
             flex: 1,

@@ -6,7 +6,16 @@ import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import { heroIntro } from "@/lib/gsap";
 import { hero as fallbackHero } from "@/lib/data";
-import { BrandButton, Doodle, SeasonDoodle, SeasonHangings, Shelf, StickerTitle } from "@/components/brand";
+import {
+  BrandButton,
+  ChristmasTree,
+  CrescentScene,
+  Doodle,
+  SeasonDoodle,
+  SeasonHangings,
+  Shelf,
+  StickerTitle,
+} from "@/components/brand";
 import { SEASON_DECOR, type Season } from "@/lib/seasons";
 
 type HeroData = {
@@ -87,11 +96,12 @@ export function Hero({ data, season = null }: { data?: HeroData; season?: Season
         <div className="relative mx-auto w-full max-w-[22rem] sm:max-w-[25rem] lg:col-span-5 lg:max-w-none">
           {/* Doodles drawn around the photo (decorative). */}
           <div data-hero="doodles" aria-hidden="true">
-            {/* In a season its two doodles replace the sparkle and the heart. */}
-            {season ? (
+            {/* In a season its doodles replace the sparkle and the heart. In
+                Ramadan the big crescent takes the sparkle's corner. */}
+            {season === "ramadan" ? null : season ? (
               <SeasonDoodle
                 name={SEASON_DECOR[season].heroDoodles[0]}
-                tone={season === "ramadan" ? "mustard" : "chalk"}
+                tone="chalk"
                 className="absolute -top-2 start-0 z-10 h-14 w-14 sm:-start-6"
               />
             ) : (
@@ -108,6 +118,19 @@ export function Hero({ data, season = null }: { data?: HeroData; season?: Season
               <Doodle name="heart" tone="chalk" className="absolute -end-2 top-6 z-10 h-11 w-11 sm:-end-6" />
             )}
           </div>
+
+          {/* Seasonal scene: the tree stands on the shelf beside the photo;
+              the crescent hangs on the wall above its top corner. */}
+          {season === "christmas" && (
+            <div data-hero="doodles" aria-hidden="true" className="absolute bottom-0 -start-4 z-20 h-28 w-20 sm:-start-10 sm:h-44 sm:w-32 lg:-start-40 lg:h-64 lg:w-48">
+              <ChristmasTree className="h-full w-full" />
+            </div>
+          )}
+          {season === "ramadan" && (
+            <div data-hero="doodles" aria-hidden="true" className="absolute -top-8 start-0 z-20 h-20 w-24 sm:-start-12 sm:h-28 sm:w-32 lg:-start-28 lg:-top-12 lg:h-36 lg:w-44">
+              <CrescentScene className="h-full w-full" />
+            </div>
+          )}
 
           <div
             data-hero="image"
@@ -126,7 +149,7 @@ export function Hero({ data, season = null }: { data?: HeroData; season?: Season
       </div>
 
       <div className="relative z-10">
-        <Shelf books={28} className="h-16 sm:h-20" plank="thick" />
+        <Shelf books={28} className="h-16 sm:h-20" plank="thick" season={season} />
       </div>
     </section>
   );

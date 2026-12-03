@@ -5,6 +5,8 @@ import { useGSAP } from "@gsap/react";
 import { stickIn } from "@/lib/gsap";
 import { BookCard, WashiTape } from "@/components/brand";
 import type { BookCoverTone, BookGenre } from "@/lib/books";
+import { SeasonSticker } from "@/components/brand";
+import type { Season } from "@/lib/seasons";
 
 export type BookItem = {
   id: string;
@@ -21,7 +23,7 @@ export type BookItem = {
 };
 
 /** «قرأت مؤخرًا»: her latest reads as review cards on the journal paper. */
-export function Books({ title, items }: { title: string; items: BookItem[] }) {
+export function Books({ title, items, season = null }: { title: string; items: BookItem[]; season?: Season | null }) {
   const container = useRef<HTMLElement>(null);
 
   useGSAP(() => {
@@ -34,9 +36,12 @@ export function Books({ title, items }: { title: string; items: BookItem[] }) {
     <section id="books" ref={container} className="section-space bg-paper">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <WashiTape as="h2" variant="blush" data-stick>
+          <span className="inline-flex items-center gap-3">
+            <WashiTape as="h2" variant="blush" data-stick>
             {title}
           </WashiTape>
+            {season && <SeasonSticker season={season} className="h-12 w-12" />}
+          </span>
           <p className="max-w-[30rem] text-[1.0625rem] leading-8 text-ink-muted">
             آخر كتب خلّصتها، وتقييمي ليها من ٥ بصراحة.
           </p>
