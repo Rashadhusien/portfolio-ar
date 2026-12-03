@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { navLinks, siteSettings as fallbackSettings } from "@/lib/data";
 import { Shelf, Wordmark } from "@/components/brand";
+import { SEASON_DECOR, type Season } from "@/lib/seasons";
 
 type FooterProps = {
+  season?: Season | null;
   links?: { label: string; href: string }[];
   description?: string;
   contact?: { email: string; whatsappNumber: string };
@@ -22,7 +24,7 @@ const linkClass =
  * of books, then the walnut shelf itself carries the links. Chalk on walnut
  * is 7.2:1, so small text is fine there (it would not be on coral).
  */
-export function Footer({ links = navLinks, description, contact, socialLinks: propLinks }: FooterProps) {
+export function Footer({ links = navLinks, description, contact, socialLinks: propLinks, season = null }: FooterProps) {
   const socialLinks = propLinks
     ? propLinks.map((s) => ({ platform: s.platform, url: s.url }))
     : fallbackSettings.socialLinks;
@@ -35,8 +37,14 @@ export function Footer({ links = navLinks, description, contact, socialLinks: pr
       <div className="bg-coral pt-14">
         <div className="container-page pb-10">
           <Wordmark tone="coral" size="lg" />
+          {season && (
+            // Chalk on coral is fine at this size (Lalezar 1.75rem, bold face).
+            <p className="mt-4 font-display text-[1.75rem] leading-tight text-chalk text-shadow-title">
+              {SEASON_DECOR[season].greeting.ar}
+            </p>
+          )}
         </div>
-        <Shelf books={32} className="h-14 sm:h-16" plank="thin" />
+        <Shelf books={32} className="h-14 sm:h-16" plank="thin" season={season} />
       </div>
 
       <div className="bg-walnut text-chalk">

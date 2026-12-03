@@ -8,6 +8,8 @@ import { drawDoodles, fadeIn, stickIn } from "@/lib/gsap";
 import { siteSettings as fallbackSettings } from "@/lib/data";
 import { BrandButton, Doodle, WashiTape } from "@/components/brand";
 import { SELECT_PACKAGE_EVENT } from "@/components/pricing";
+import { SeasonSticker } from "@/components/brand";
+import type { Season } from "@/lib/seasons";
 
 type ContactData = {
   email?: string;
@@ -34,7 +36,7 @@ const fieldClass =
   "mt-1 w-full border-0 border-b-2 border-ink bg-transparent px-0 py-2 text-base text-ink placeholder:text-ink-muted/70 focus:border-coral-deep focus:ring-0";
 
 /** Blush page with the form as a ruled sheet from her reading journal. */
-export function Contact({ data }: { data?: ContactData }) {
+export function Contact({ data, season = null }: { data?: ContactData; season?: Season | null }) {
   const container = useRef<HTMLElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<Status>("idle");
@@ -98,7 +100,10 @@ export function Contact({ data }: { data?: ContactData }) {
     <section id="contact" ref={container} className="section-space bg-blush">
       <div className="container-page grid gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <WashiTape as="h2" data-stick>تواصل معي</WashiTape>
+          <span className="inline-flex items-center gap-3">
+            <WashiTape as="h2" data-stick>تواصل معي</WashiTape>
+            {season && <SeasonSticker season={season} className="h-12 w-12" />}
+          </span>
           <p data-fade className="mt-6 max-w-[30rem] text-[1.0625rem] leading-8 text-ink">
             عندك رواية جديدة، أو حملة لدار نشر، أو أي فكرة عن الكتب؟ ابعتلي وهرد عليك في أقرب وقت.
           </p>

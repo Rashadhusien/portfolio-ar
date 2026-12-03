@@ -1,0 +1,2 @@
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "christmas_from" text DEFAULT '12-15' NOT NULL;--> statement-breakpoint
+ALTER TABLE "site_settings" ADD COLUMN IF NOT EXISTS "christmas_to" text DEFAULT '01-06' NOT NULL;

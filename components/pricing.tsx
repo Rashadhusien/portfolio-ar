@@ -7,6 +7,8 @@ import { stickIn } from "@/lib/gsap";
 import { pricing as fallbackPricing } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { BowMark, BrandButton, WashiTape } from "@/components/brand";
+import { SeasonSticker } from "@/components/brand";
+import type { Season } from "@/lib/seasons";
 
 type PricingData = {
   title: string;
@@ -27,7 +29,7 @@ const priceFormat = new Intl.NumberFormat("en-US");
 export const SELECT_PACKAGE_EVENT = "bwa:select-package";
 
 /** Journal cards; the popular package gets the bow and the mustard tape. */
-export function Pricing({ data }: { data?: PricingData }) {
+export function Pricing({ data, season = null }: { data?: PricingData; season?: Season | null }) {
   const container = useRef<HTMLElement>(null);
   const { title, packages, note } = data ?? fallbackPricing;
 
@@ -43,7 +45,10 @@ export function Pricing({ data }: { data?: PricingData }) {
     <section id="pricing" ref={container} className="section-space bg-paper">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <WashiTape as="h2" data-stick>{title}</WashiTape>
+          <span className="inline-flex items-center gap-3">
+            <WashiTape as="h2" data-stick>{title}</WashiTape>
+            {season && <SeasonSticker season={season} className="h-12 w-12" />}
+          </span>
           {note && <p className="max-w-[34rem] text-[1.0625rem] leading-8 text-ink-muted">{note}</p>}
         </div>
 

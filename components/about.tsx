@@ -5,6 +5,8 @@ import { useGSAP } from "@gsap/react";
 import { drawDoodles, fadeIn, stickIn } from "@/lib/gsap";
 import { about as fallbackAbout } from "@/lib/data";
 import { Doodle, WashiTape } from "@/components/brand";
+import { SeasonSticker } from "@/components/brand";
+import type { Season } from "@/lib/seasons";
 
 type AboutData = {
   title: string;
@@ -17,7 +19,7 @@ type AboutData = {
 const TILTS = ["-1.5deg", "1deg", "-0.5deg", "1.5deg"];
 
 /** "The journal": paper page, tape title, follower counts as stickers. */
-export function About({ data }: { data?: AboutData }) {
+export function About({ data, season = null }: { data?: AboutData; season?: Season | null }) {
   const container = useRef<HTMLElement>(null);
   const title = data?.title ?? fallbackAbout.title;
   const content = (data?.content ?? fallbackAbout.content).trim();
@@ -34,7 +36,10 @@ export function About({ data }: { data?: AboutData }) {
     <section id="about" ref={container} className="section-space bg-paper">
       <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
-          <WashiTape as="h2" data-stick>{title}</WashiTape>
+          <span className="inline-flex items-center gap-3">
+            <WashiTape as="h2" data-stick>{title}</WashiTape>
+            {season && <SeasonSticker season={season} className="h-12 w-12" />}
+          </span>
           <Doodle name="open-book" className="mt-8 hidden h-16 w-20 text-walnut lg:block" />
         </div>
 

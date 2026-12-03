@@ -29,6 +29,8 @@ interface SettingsFormProps {
     pricingTitle?: string;
     booksTitle?: string;
     seasonTheme?: string;
+    christmasFrom?: string;
+    christmasTo?: string;
     pricingNote?: string;
   };
 }
@@ -145,6 +147,48 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   </span>
                 </label>
               ))}
+            </div>
+
+            <div className="grid gap-4 rounded-lg border border-dashed p-4 sm:grid-cols-2">
+              <p className="text-sm text-muted-foreground sm:col-span-2">
+                فترة الكريسماس في الوضع التلقائي (شهر-يوم). لو البداية بعد النهاية، الفترة بتعدّي على رأس السنة.
+              </p>
+              <div className="space-y-2">
+                <Label htmlFor="christmasFrom">من</Label>
+                <Input
+                  id="christmasFrom"
+                  name="christmasFrom"
+                  dir="ltr"
+                  inputMode="numeric"
+                  placeholder="12-15"
+                  pattern="(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
+                  defaultValue={initialData.christmasFrom ?? "12-15"}
+                  className="text-start"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="christmasTo">لحد</Label>
+                <Input
+                  id="christmasTo"
+                  name="christmasTo"
+                  dir="ltr"
+                  inputMode="numeric"
+                  placeholder="01-06"
+                  pattern="(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
+                  defaultValue={initialData.christmasTo ?? "01-06"}
+                  className="text-start"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <span className="text-sm text-muted-foreground">شوف قبل ما تفعّل:</span>
+              <a href="/preview/christmas" target="_blank" rel="noopener" className="text-sm font-semibold text-primary underline underline-offset-4">
+                معاينة الكريسماس
+              </a>
+              <a href="/preview/ramadan" target="_blank" rel="noopener" className="text-sm font-semibold text-primary underline underline-offset-4">
+                معاينة رمضان
+              </a>
             </div>
           </fieldset>
 
