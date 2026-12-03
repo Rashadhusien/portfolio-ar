@@ -18,6 +18,8 @@ export default async function SettingsPage() {
         pricingTitle: settings.pricingTitle,
         booksTitle: settings.booksTitle,
         seasonTheme: settings.seasonTheme,
+        christmasFrom: settings.christmasFrom,
+        christmasTo: settings.christmasTo,
         pricingNote: settings.pricingNote,
       }
     : {};

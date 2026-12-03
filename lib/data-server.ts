@@ -21,6 +21,8 @@ const fallbackSiteSettings = {
   pricingNote: "الأسعار قابلة للتفاوض حسب طبيعة التعاون والمتطلبات الخاصة",
   booksTitle: "قرأت مؤخرًا",
   seasonTheme: "none",
+  christmasFrom: "12-15",
+  christmasTo: "01-06",
 };
 
 const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";

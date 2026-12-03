@@ -7,6 +7,8 @@ import { drawDoodles, stickIn } from "@/lib/gsap";
 import { services as fallbackServices } from "@/lib/data";
 import { resolveServiceIcon } from "@/lib/service-icons";
 import { Doodle, WashiTape } from "@/components/brand";
+import { SeasonSticker } from "@/components/brand";
+import type { Season } from "@/lib/seasons";
 
 type ServicesData = {
   title: string;
@@ -14,7 +16,7 @@ type ServicesData = {
 };
 
 /** Paper cards, each illustrated with a doodle instead of an icon. */
-export function Services({ data }: { data?: ServicesData }) {
+export function Services({ data, season = null }: { data?: ServicesData; season?: Season | null }) {
   const container = useRef<HTMLElement>(null);
   const { title, items } = data ?? fallbackServices;
 
@@ -27,9 +29,12 @@ export function Services({ data }: { data?: ServicesData }) {
     <section id="services" ref={container} className="section-space border-t-[3px] border-walnut bg-paper">
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <WashiTape as="h2" variant="mustard" data-stick>
+          <span className="inline-flex items-center gap-3">
+            <WashiTape as="h2" variant="mustard" data-stick>
             {title}
           </WashiTape>
+            {season && <SeasonSticker season={season} className="h-12 w-12" />}
+          </span>
           <p className="max-w-[30rem] text-[1.0625rem] leading-8 text-ink-muted">
             عندك فكرة مختلفة لكتابك أو لدار النشر؟{" "}
             <Link href="#contact" className="font-semibold text-coral-deep underline underline-offset-4 hover:decoration-2">

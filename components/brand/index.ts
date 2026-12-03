@@ -9,3 +9,4 @@ export { VideoCover, type VideoCoverProps } from "./video-cover";
 export { Shelf } from "./shelf";
 export { SeasonDoodle, SEASON_DOODLE_NAMES } from "./season-doodle";
 export { SeasonStrip, SeasonHangings } from "./season-layer";
+export { ChristmasTree, CrescentScene, ShelfSeasonDecor, SeasonSticker } from "./season-scenes";
